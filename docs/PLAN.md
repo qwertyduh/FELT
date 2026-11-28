@@ -458,10 +458,11 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done · ⏸ deferred · 👤 
 
 ## Stage F — Practice mode (client-side)
 
-### ⬜ P57 · Odds & equity
+### ✅ P57 · Odds & equity
 - **Needs:** P17
 - **Do:** In the engine: `outs`, `potOdds` and `equityMonteCarlo(hole, board, opponents, iterations, rng)`.
 - **Done when:** tests check known spots (e.g. a flush draw on the flop ≈ 35%, AA vs random ≈ 85%) within tolerance.
+- _Note: GO. engine outs/hitChance/potOdds/equityMonteCarlo/isNuts and an internal fast evaluator. An out moves your hand up a category beyond what the board gives everyone; kickers and backdoors are ignored._
 
 ### ⬜ P58 · Bots
 - **Needs:** P57, P20
