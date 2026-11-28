@@ -1,6 +1,7 @@
 import { Link } from 'react-router';
 import { protocolName } from '@felt/protocol';
 import { AuthStatus } from '../components/AuthStatus';
+import { InstallPrompt } from '../components/InstallPrompt';
 import { JoinRoom } from '../components/JoinRoom';
 import { useAppStore } from '../store/app';
 
@@ -30,6 +31,7 @@ export function Home() {
         <Link to="/onboarding">Onboarding</Link>
         <Link to="/practice">Practice</Link>
       </nav>
+      <InstallPrompt />
     </section>
   );
 }

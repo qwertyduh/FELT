@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- FELT app icon, drawn for this project: a spade inside a chip rim on table felt. -->
+  <rect id="ground" width="512" height="512" rx="112" fill="#0b3d2e"/>
+  <g id="mark">
+    <circle cx="256" cy="256" r="184" fill="#06261c" stroke="#d8b45f" stroke-width="20"/>
+    <circle cx="256" cy="256" r="154" fill="none" stroke="#9c8140" stroke-width="12" stroke-dasharray="40 40.65"/>
+    <path fill="#f4f1e8" d="M256 142C232 190 156 220 156 284C156 318 182 340 212 340C227 340 240 334 248 324C246 346 236 362 220 374H292C276 362 266 346 264 324C272 334 285 340 300 340C330 340 356 318 356 284C356 220 280 190 256 142Z"/>
+  </g>
+</svg>

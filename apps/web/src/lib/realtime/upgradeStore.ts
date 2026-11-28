@@ -3,8 +3,9 @@ import { create } from 'zustand';
 
 /**
  * Why this bundle cannot go on with this server: the handshake refused its protocol version, or a
- * payload did not fit its schema. There is no service worker and index.html is revalidated on every
- * load, so a plain reload fetches the current bundle. Reloading is only ever the user's tap.
+ * payload did not fit its schema. Page loads come from the network (the service worker, src/sw.ts,
+ * keeps a copy only for offline), so a reload fetches the current bundle. The screen reloads through
+ * `reloadWithLatest`, which brings the worker up to date first. Reloading is only the user's tap.
  */
 export interface UpgradeState {
   handshake: boolean;

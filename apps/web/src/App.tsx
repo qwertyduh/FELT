@@ -1,13 +1,17 @@
+import { lazy } from 'react';
 import { Route, Routes } from 'react-router';
+import { LazyPage } from './components/LazyPage';
 import { RouteGuard } from './components/RouteGuard';
 import { CreateRoom } from './routes/CreateRoom';
 import { Home } from './routes/Home';
-import { Learn } from './routes/Learn';
 import { NotFound } from './routes/NotFound';
 import { Onboarding } from './routes/Onboarding';
-import { Practice } from './routes/Practice';
 import { Recap } from './routes/Recap';
 import { Room } from './routes/Room';
+
+// Loaded only when opened, so that players at a table do not wait for the bots and lessons.
+const Practice = lazy(() => import('./routes/Practice').then((m) => ({ default: m.Practice })));
+const Learn = lazy(() => import('./routes/Learn').then((m) => ({ default: m.Learn })));
 
 export function App() {
   return (
@@ -27,8 +31,22 @@ export function App() {
             <Route path="/onboarding" element={<Onboarding />} />
             <Route path="/new" element={<CreateRoom />} />
             <Route path="/r/:code" element={<Room />} />
-            <Route path="/practice" element={<Practice />} />
-            <Route path="/learn" element={<Learn />} />
+            <Route
+              path="/practice"
+              element={
+                <LazyPage key="practice">
+                  <Practice />
+                </LazyPage>
+              }
+            />
+            <Route
+              path="/learn"
+              element={
+                <LazyPage key="learn">
+                  <Learn />
+                </LazyPage>
+              }
+            />
             <Route path="/recap/:slug" element={<Recap />} />
             <Route path="*" element={<NotFound />} />
           </Routes>

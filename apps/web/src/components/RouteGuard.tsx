@@ -1,10 +1,12 @@
 import { useEffect, type ReactNode } from 'react';
-import { Navigate, useLocation } from 'react-router';
+import { Link, Navigate, useLocation } from 'react-router';
 import { restartAuth } from '../lib/auth';
 import { useAuthStore } from '../lib/authStore';
 import { loadMe, useMeStore } from '../lib/meStore';
 import { isPublicPath } from '../lib/recap';
 import { returnToFrom } from '../lib/returnTo';
+
+const offlineLink = 'inline-flex min-h-11 items-center text-base text-brass underline';
 
 function Splash({ children, busy = false }: { children: ReactNode; busy?: boolean }) {
   return (
@@ -16,6 +18,17 @@ function Splash({ children, busy = false }: { children: ReactNode; busy?: boolea
     >
       <p className="font-display text-4xl tracking-[0.3em] text-brass">FELT</p>
       {children}
+      {/* No way in without a connection, but these two work on the device alone. */}
+      {(!busy || !navigator.onLine) && (
+        <nav aria-label="Play on this device" className="flex gap-4">
+          <Link to="/practice" className={offlineLink}>
+            Practice
+          </Link>
+          <Link to="/learn" className={offlineLink}>
+            Learn the game
+          </Link>
+        </nav>
+      )}
     </div>
   );
 }
@@ -38,6 +51,18 @@ export function RouteGuard({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (authStatus === 'signedIn' && userId && stale) void loadMe(userId);
   }, [authStatus, userId, stale]);
+
+  // Opened with no connection: try again by itself once there is one.
+  const failed = authStatus === 'error' ? 'auth' : me.status === 'error' ? 'me' : null;
+  useEffect(() => {
+    if (!failed) return;
+    const retry = () => {
+      if (failed === 'auth') void restartAuth();
+      else if (userId) void loadMe(userId, { force: true });
+    };
+    window.addEventListener('online', retry);
+    return () => window.removeEventListener('online', retry);
+  }, [failed, userId]);
 
   // A shared recap and practice are for anyone: no sign-in, no username.
   if (isPublicPath(pathname)) return <>{children}</>;

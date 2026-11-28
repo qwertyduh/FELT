@@ -80,3 +80,14 @@ Web and server check a protocol version on connect; on a mismatch the app asks t
 - Order: apply the migration `20261128000000_shared_recaps.sql` to production Supabase, then deploy web and server together (the protocol version changed).
 - **Roll the server back only when no rooms are live** (or after flushing Redis). Stored rooms now carry new fields, and an older server refuses a room it cannot read; ended games also lose their recap and share.
 - Undoing the migration: `select cron.unschedule('purge-shared-recaps'); drop table public.shared_recaps;`
+
+## Killing the service worker
+Only if a released worker (`apps/web/src/sw.ts`) misbehaves and a fixed one cannot ship. A normal rollback does not need this: page loads come from the network. Do not just remove `/sw.js`: browsers keep the old worker when the file is missing.
+
+`apps/web/scripts/kill-sw.js` is a worker that deletes every cache and unregisters itself. Ship it as `/sw.js` by setting this in `vercel.json`, then commit and release the web app:
+
+```json
+"buildCommand": "npm run build -w apps/web && cp apps/web/scripts/kill-sw.js apps/web/dist/sw.js",
+```
+
+Browsers pick it up on their next visit; no page is reloaded, and offline play is gone while it is in place. Keep it deployed long enough for players to visit (weeks). Restore `buildCommand` to bring the normal worker back.

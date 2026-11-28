@@ -19,6 +19,7 @@ import { WaitingRoom } from '../components/WaitingRoom';
 import { apiFetch } from '../lib/api';
 import { useAuthStore } from '../lib/authStore';
 import { getWebEnv } from '../lib/env';
+import { reloadWithLatest } from '../lib/pwa';
 import { createJoinSession, type JoinSession, type JoinState } from '../lib/joinSession';
 import { useConnectionStore } from '../lib/realtime/connectionStore';
 import { useRoomStore } from '../lib/realtime/roomStore';
@@ -561,7 +562,11 @@ function UpgradeScreen() {
         title={notReady ? 'Update in progress' : 'New version available'}
         actions={
           <>
-            <button type="button" className={PRIMARY} onClick={() => reloadForUpdate()}>
+            <button
+              type="button"
+              className={PRIMARY}
+              onClick={() => reloadForUpdate(() => void reloadWithLatest())}
+            >
               {notReady ? 'Try again' : 'Reload'}
             </button>
             <HomeLink />

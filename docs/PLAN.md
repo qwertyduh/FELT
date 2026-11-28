@@ -513,10 +513,11 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done · ⏸ deferred · 👤 
 
 ## Stage G — Polish & launch
 
-### ⬜ P65 · PWA
+### ✅ P65 · PWA
 - **Needs:** P61
 - **Do:** `vite-plugin-pwa` with a manifest, icons, a service worker and an install prompt. Practice and tutorial work offline.
 - **Done when:** Lighthouse PWA checks pass, and an offline Playwright test of `/practice` passes.
+- _Note: GO on round 3 (rounds 1-2: a blank page on a slow update Reload; a kill switch that could wipe the offline app). Hand-written apps/web/src/sw.ts; emergency apps/web/scripts/kill-sw.js. Lighthouse has no PWA category now: installability checked through DevTools. Untested on Vercel and on real iOS/Android. Owner: an iOS home-screen app starts as a new player (the prompt says so). Open: right after a rollback, offline can briefly serve the withdrawn build; e2e/upgrade.spec is stale._
 
 ### ⬜ P66 · Device niceties
 - **Needs:** P49
