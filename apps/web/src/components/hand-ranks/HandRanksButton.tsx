@@ -10,7 +10,10 @@ export function HandRanksButton({
   current = null,
   indicator,
   dismiss = false,
+  onOpen,
 }: {
+  /** The sheet was opened (a lesson waits for it). */
+  onOpen?: (() => void) | undefined;
   current?: CurrentHand | null;
   indicator?: ReactNode;
   /** Something with a short window has arrived: put the sheet away. */
@@ -30,7 +33,10 @@ export function HandRanksButton({
         aria-haspopup="dialog"
         aria-label="Hand ranks"
         className="min-h-11 min-w-11 shrink-0 rounded-full border border-brass bg-felt-950 text-xs font-semibold text-brass shadow-md shadow-black/40 active:brightness-90"
-        onClick={() => setOpen(true)}
+        onClick={() => {
+          setOpen(true);
+          onOpen?.();
+        }}
       >
         Ranks
       </button>

@@ -44,7 +44,7 @@ export interface LocalBot {
   /** Default: bot-1, bot-2, ... in seat order. */
   id?: string;
   name?: string;
-  stack?: number;
+  stack?: number | undefined;
 }
 
 export interface LocalConfig {
@@ -52,11 +52,11 @@ export interface LocalConfig {
   bots: readonly LocalBot[];
   playerName?: string;
   /** Default 1000, for everyone without their own. */
-  startingStack?: number;
-  playerStack?: number;
+  startingStack?: number | undefined;
+  playerStack?: number | undefined;
   /** Default 5 / 10. */
-  smallBlind?: number;
-  bigBlind?: number;
+  smallBlind?: number | undefined;
+  bigBlind?: number | undefined;
   /** Deal the next hand by itself, as online does (default). Otherwise call `nextHand`. */
   autoDeal?: boolean;
   /** Script of the session's first, second, ... hand; hands past the list are random. */
@@ -85,7 +85,7 @@ export interface LocalSession {
   over: 'busted' | 'won' | null;
   /** Players out of chips; they keep their seat and are not dealt in. Same care as `over`. */
   bustedIds: readonly string[];
-  /** A scripted move the engine refused (a tutorial bug): the bot checked or folded instead. */
+  /** A scripted move that could not be made (a tutorial bug); see `HandScript.strict`. */
   scriptError: string | null;
 }
 
@@ -191,6 +191,7 @@ export function createLocalRunner(
   let hand: LocalHand | null = null;
   let button: number | null = null;
   let moves: Record<string, Move[]> = {};
+  let strict = false;
   let nextHandAt: number | null = null;
   let version = 0;
   /** Never reused, so a held result of an earlier session cannot match a later hand. */
@@ -260,13 +261,17 @@ export function createLocalRunner(
       playerId: id,
     };
     const scripted = moves[id];
+    if (strict && !scripted?.length) {
+      session.setState({ scriptError: `${id}: no scripted move left` });
+      return;
+    }
     if (scripted) {
       const move = scripted.shift();
       const action = move ? ({ ...move, playerId: id } as PlayerAction) : passive;
       const refused = apply(action);
       if (refused.ok) return;
       session.setState({ scriptError: `${id}: ${refused.error.message}` });
-      apply(passive);
+      if (!strict) apply(passive);
       return;
     }
     const style = players.find((p) => p.id === id)!.style!;
@@ -367,6 +372,7 @@ export function createLocalRunner(
     }
     button = state.button;
     moves = Object.fromEntries(Object.entries(script.bots ?? {}).map(([id, m]) => [id, [...m]]));
+    strict = script.strict ?? false;
     nextHandAt = null;
     hand = { handId: `practice-${++handCount}`, turnSeq: -1, state, shown: [] };
     session.setState({ phase: 'playing', handNumber: handNumber + 1, scriptError: null });

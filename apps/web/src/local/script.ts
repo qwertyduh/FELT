@@ -14,14 +14,19 @@ export interface HandScript {
   /** Seat of the button; the seat must have chips. */
   button?: number;
   /** Hole cards by player id; anyone left out is dealt at random. */
-  hole?: Readonly<Record<string, readonly [Card, Card]>>;
+  hole?: Readonly<Record<string, readonly [Card, Card]>> | undefined;
   /** Up to five board cards, flop first; the rest are random. */
-  board?: readonly Card[];
+  board?: readonly Card[] | undefined;
   /**
    * Moves by bot id, one per turn in order. A bot listed here checks if it can and else folds
    * once its list is used up; a bot not listed decides for itself.
    */
   bots?: Readonly<Record<string, readonly Move[]>>;
+  /**
+   * Lessons: no bot ever improvises. One with no move left, or whose move is refused, does not
+   * act at all; the session reports it in `scriptError` and the table stops there.
+   */
+  strict?: boolean;
 }
 
 /** A shuffled deck with the script's cards where the engine will deal them from. */

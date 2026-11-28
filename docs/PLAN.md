@@ -488,10 +488,11 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done · ⏸ deferred · 👤 
 - **Done when:** Playwright plays 3 hands vs bots with hints on.
 - _Note: GO. /practice is public (no sign-in); hands start only on a Next hand tap; hints on by default; the explanation takes the felt's place. Open: the explanation can be cut off with no scroll cue; Leave and Back drop the session without asking; offline Leave fails until the PWA exists._
 
-### ⬜ P62 · Tutorial engine
+### ✅ P62 · Tutorial engine
 - **Needs:** P60
 - **Do:** A lesson data format (scripted deck, start state, overlay text, highlighted element, expected action), a runner that enforces the expected action, and progress saved in `localStorage`.
 - **Done when:** unit tests show a wrong action blocked with a hint, the right action advancing, and progress resuming after a reload.
+- _Note: GO. Lesson format in apps/web/src/tutorial; progress in localStorage; /learn is public. Findings to fix in P63: the ranks sheet can close as it opens; a bet of the whole stack authored as raise strands the player; double taps can skip the completion screen._
 
 ### ⬜ P63 · Tutorial lessons 1–4
 - **Needs:** P62, P56

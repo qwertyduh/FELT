@@ -15,7 +15,9 @@ export function TableHandRanks({
   room,
   userId,
   ready = true,
+  onOpen,
 }: {
+  onOpen?: () => void;
   room: PublicRoomState;
   userId: string;
   /** False while disconnected: whose turn it is may have changed since. */
@@ -40,6 +42,7 @@ export function TableHandRanks({
   return (
     <HandRanksButton
       current={current}
+      onOpen={onOpen}
       // A proposed award has a short window to dispute: nothing of ours stays over it.
       dismiss={hand !== null && hand.street !== 'ended' && hand.pendingAwards.length > 0}
       indicator={

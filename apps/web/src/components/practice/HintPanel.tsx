@@ -7,6 +7,7 @@ import type { Hint } from '@felt/bots';
 import type { CardString } from '@felt/protocol';
 import { hintFigures, textSuits } from '../../lib/practice';
 import { Board } from '../cards/Board';
+import { ScrollMore } from '../ScrollMore';
 
 /** `undefined`: still being worked out. `null`: it could not be. */
 export type HintState = Hint | null | undefined;
@@ -101,12 +102,13 @@ export function Advice({
       data-testid="advice"
       className="flex min-h-64 flex-1 basis-0 flex-col items-center gap-2 pt-1"
     >
-      <Board cards={board} />
-      <div
+      {/* Smaller on a short screen: the explanation needs the room. */}
+      <div className="flex w-full shrink-0 justify-center [@media(max-height:600px)]:px-14">
+        <Board cards={board} />
+      </div>
+      <ScrollMore
         role="status"
-        // Scrolls on a short screen; reachable by keyboard too.
-        tabIndex={0}
-        className="min-h-0 w-full flex-1 overflow-y-auto rounded-xl border-2 border-brass bg-felt-950 px-3 py-2"
+        className="w-full flex-1 overflow-hidden rounded-xl border-2 border-brass bg-felt-950 [&>[role=status]]:px-3 [&>[role=status]]:py-1"
       >
         {hint ? (
           <>
@@ -123,7 +125,7 @@ export function Advice({
         ) : (
           <p className="text-base text-cream/75">{waiting(hint)}</p>
         )}
-      </div>
+      </ScrollMore>
       <button
         type="button"
         className="min-h-11 w-full shrink-0 rounded-xl border border-brass text-base font-semibold text-brass active:brightness-90"

@@ -224,7 +224,10 @@ export function ActionBar({
   me,
   ready,
   client,
+  refusal,
 }: {
+  /** Said instead of the usual words when a move is turned down (lessons). */
+  refusal?: string;
   room: PublicRoomState;
   userId: string;
   /** Null for a host who has no seat. */
@@ -334,7 +337,7 @@ export function ActionBar({
     if (latest.current !== key && (res.error.code as string) === 'timeout') return;
     // Safe to try again: if it did land, the same turnSeq is refused.
     setSent((s) => (s === key ? null : s));
-    setNotice({ text: actFailure(res.error, event) });
+    setNotice({ text: refusal ?? actFailure(res.error, event) });
   }
 
   /** Apart from `send`: resuming twice is harmless, and a pause changes no `turnSeq`. */
