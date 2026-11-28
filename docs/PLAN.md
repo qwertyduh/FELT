@@ -506,6 +506,9 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done · ⏸ deferred · 👤 
 - **Done when:** Playwright completes lessons 5–7 and can replay the tutorial.
 - _Note: GO on round 2. Seven lessons, Learn the game on / and in practice. Open: at 320x568 a result banner scrolls your own seat mostly out of view; a brand-new visitor to / meets username onboarding before seeing Learn the game (/learn itself needs no sign-in)._
 
+## Stage F review (2026-11-29)
+- _Opus review: safe to release; no multiplayer regression, purity violation or false teaching text. Open: practice and lessons are in the main bundle (889 KB, 261 KB gzipped; lazy-load them); one slow 5s task drops the practice worker for good; a future in-app link from /practice or /learn to a signed-in page would spin because sign-in never started._
+
 ---
 
 ## Stage G — Polish & launch
