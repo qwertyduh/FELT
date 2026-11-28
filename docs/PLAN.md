@@ -464,10 +464,11 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done · ⏸ deferred · 👤 
 - **Done when:** tests check known spots (e.g. a flush draw on the flop ≈ 35%, AA vs random ≈ 85%) within tolerance.
 - _Note: GO. engine outs/hitChance/potOdds/equityMonteCarlo/isNuts and an internal fast evaluator. An out moves your hand up a category beyond what the board gives everyone; kickers and backdoors are ignored._
 
-### ⬜ P58 · Bots
+### ✅ P58 · Bots
 - **Needs:** P57, P20
 - **Do:** In `packages/bots`: `decide(publicState, hole, style, rng)` for `tag` and `lp`, using hand-strength buckets, pot odds, position and bluff frequency.
 - **Done when:** tests confirm only legal actions over 10k random spots; `tag` folds more pre-flop than `lp`; deterministic with a seed.
+- _Note: GO on round 2 (round 1: an unavailable raise turned into a junk call, and short stacks folded to tiny bets). Bots tag and lp; their input type cannot hold other cards or the deck. Owner to judge by playing: lp calls very widely. Open: after the flop a few tiny-price folds with small equity remain._
 
 ### ⬜ P59 · Hints & explanations
 - **Needs:** P57
