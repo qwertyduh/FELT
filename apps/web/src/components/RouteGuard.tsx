@@ -39,7 +39,7 @@ export function RouteGuard({ children }: { children: ReactNode }) {
     if (authStatus === 'signedIn' && userId && stale) void loadMe(userId);
   }, [authStatus, userId, stale]);
 
-  // A shared recap is for anyone with the link: no sign-in, no username.
+  // A shared recap and practice are for anyone: no sign-in, no username.
   if (isPublicPath(pathname)) return <>{children}</>;
 
   if (authStatus === 'error') {

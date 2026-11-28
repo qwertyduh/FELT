@@ -482,10 +482,11 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done · ⏸ deferred · 👤 
 - **Done when:** a unit test plays 50 bot-vs-bot hands with chips conserved.
 - _Note: GO. apps/web/src/local runs the engine and bots in the browser with a worker and an inline fallback; table components now read their store from context. P61: do not await equity() after dispose; check heroView only on your turn; check the action bar while paused and when over._
 
-### ⬜ P61 · Practice hands UI (stage 2)
+### ✅ P61 · Practice hands UI (stage 2)
 - **Needs:** P60, P40, P49, P59
 - **Do:** `/practice` setup (number of bots, style mix), the table reusing multiplayer components, the hints toggle, the "What should I do?" button and pause/new session.
 - **Done when:** Playwright plays 3 hands vs bots with hints on.
+- _Note: GO. /practice is public (no sign-in); hands start only on a Next hand tap; hints on by default; the explanation takes the felt's place. Open: the explanation can be cut off with no scroll cue; Leave and Back drop the session without asking; offline Leave fails until the PWA exists._
 
 ### ⬜ P62 · Tutorial engine
 - **Needs:** P60

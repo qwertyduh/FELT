@@ -9,8 +9,8 @@ import './index.css';
 const root = document.getElementById('root');
 if (!root) throw new Error('Missing #root element');
 
-// Single-flight; runs once outside React so StrictMode can't double it. A shared recap is read
-// signed out: opening one must not create an anonymous user.
+// Single-flight; runs once outside React so StrictMode can't double it. Public pages (a shared
+// recap, practice) are used signed out: opening one must not create an anonymous user.
 if (!isPublicPath(window.location.pathname)) void startAuth();
 
 createRoot(root).render(

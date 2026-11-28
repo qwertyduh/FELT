@@ -4,7 +4,7 @@
  * only), applies the moves and writes `room:state`-shaped snapshots and the player's own cards into
  * its own room store. Give that store to the table components with `TableStoreContext`.
  */
-import { toBotView, type BotStyle, type BotView } from '@felt/bots';
+import { toBotView, type BotStyle, type BotView, type Hint } from '@felt/bots';
 import {
   advanceStreet,
   applyAction,
@@ -110,6 +110,11 @@ export interface LocalRunner {
   heroView(): { view: BotView; hole: [Card, Card] } | null;
   /** The player's equity against the live opponents' unknown cards; null without a live hand. */
   equity(iterations?: number): Promise<number | null>;
+  /**
+   * The hint for the player's own turn, worked out off the main thread; null when it is not their
+   * turn. Like `equity`, it may never settle once the runner is disposed.
+   */
+  hint(): Promise<Hint | null>;
   dispose(): void;
 }
 
@@ -494,6 +499,14 @@ export function createLocalRunner(
         opponents: live.length - 1,
         iterations,
       });
+    },
+    async hint() {
+      const seen = heroView();
+      if (!seen || session.getState().paused) return null;
+      // `heroView` belongs to whoever is on turn: only our own turn, so never after folding.
+      const me = seen.view.players.find((p) => p.playerId === userId);
+      if (me?.status !== 'active' || hand!.state.currentActor !== me.seat) return null;
+      return brain.run({ kind: 'hint', view: seen.view, hole: seen.hole });
     },
     dispose() {
       if (disposed) return;

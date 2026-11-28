@@ -116,8 +116,11 @@ function Player({
   won,
   inward,
   style,
+  brokeWord,
 }: {
   seat: PublicSeat;
+  /** Said of a seat with no chips that is not in the hand. */
+  brokeWord: string | undefined;
   me: boolean;
   turn: boolean;
   dealer: boolean;
@@ -148,7 +151,7 @@ function Player({
       : seat.sittingOut
         ? 'Sitting out'
         : inHand && seat.handStatus === null
-          ? 'Waiting'
+          ? ((seat.stack === 0 ? brokeWord : undefined) ?? 'Waiting')
           : null;
   const label = [
     `Seat ${seat.seat + 1}`,
@@ -284,9 +287,12 @@ export function Table({
   controls,
   held = false,
   ready = true,
+  brokeWord,
 }: {
   room: PublicRoomState;
   userId: string;
+  /** Practice: "Out", since nobody there can buy more. */
+  brokeWord?: string;
   selected: number | null;
   /** Null: the viewer cannot take a seat now, so open seats are not buttons. */
   onPick: ((seat: number) => void) | null;
@@ -371,6 +377,7 @@ export function Table({
                 timer={room.hand?.currentActor === i ? timer : null}
                 inward={inward}
                 style={style}
+                brokeWord={brokeWord}
               />
             );
           }

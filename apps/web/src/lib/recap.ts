@@ -123,5 +123,6 @@ export function sharedSettlement(recap: SharedRecap): SettlementRows | null {
 
 export const recapUrl = (slug: string): string => `${window.location.origin}/recap/${slug}`;
 
-/** The one page that needs no sign-in. */
-export const isPublicPath = (pathname: string): boolean => /^\/recap\/[^/]+\/?$/i.test(pathname);
+/** The pages that need no sign-in: a shared recap, and practice (open to guests, PRD 5.6). */
+export const isPublicPath = (pathname: string): boolean =>
+  /^\/(recap\/[^/]+|practice)\/?$/i.test(pathname);
