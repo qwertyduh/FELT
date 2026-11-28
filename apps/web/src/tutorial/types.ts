@@ -3,14 +3,15 @@
  * The player is `you` in seat 0; the other players take seats 1.. in the order listed.
  *
  * What the table does during a step:
- * - `read` and `open_ranks`: nothing moves. Bots wait.
+ * - `read` and `open_ranks`: nothing moves. Bots wait. `open_ranks` ends when the sheet is closed.
  * - `watch`: bots take their scripted moves, `moves` of them, or all until it is your turn or the
  *   hand ends. Then Next works.
  * - `act`: bots move until it is your turn; the step ends only with the expected move.
  *
  * Every card that matters belongs in the script; the rest are random but the same on every visit.
  * Scripted bots are strict: a bot with no move left, or a move the rules refuse, stops the lesson
- * (it never improvises). `checkLesson` plays a lesson through and reports such mistakes.
+ * (it never improvises). `checkLesson` plays a lesson through and reports such mistakes, moves
+ * left unplayed when a table is replaced or the lesson ends, and a bet or raise of a whole stack.
  */
 import type { Card } from '@felt/engine';
 import type { Move } from '../lib/actions';
@@ -82,7 +83,7 @@ export type Step =
       /**
        * The one move allowed. For bet and raise the amount is exact (street total), so pick one the
        * size sheet offers in a tap: the minimum (where it opens), a pot preset, or a small range.
-       * A raise of the whole stack is `all_in`.
+       * A bet or raise of the whole stack must be written `all_in`: that is what the sheet sends.
        */
       expect: Move;
       /** Shown when another move is tried. */

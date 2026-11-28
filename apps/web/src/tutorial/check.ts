@@ -2,6 +2,7 @@
  * Plays a lesson from start to finish, doing what each step asks, and says what is wrong with it.
  * For tests of lesson content (P63, P64).
  */
+import type { LocalRunner } from '../local/runner';
 import { createTutorial } from './engine';
 import { YOU, type Lesson, type Target } from './types';
 
@@ -30,20 +31,34 @@ export function checkLesson(lesson: Lesson): string | null {
       };
     },
   });
+  const unplayed = (runner: LocalRunner, step: number) => {
+    const ids = runner.unplayed();
+    return ids.length ? `step ${step}: moves never played: ${ids.join(', ')}` : null;
+  };
   try {
     for (;;) {
       while (jobs.length) jobs.shift()!();
-      const { index, status, problem } = tutorial.state.getState();
+      const { index, status, problem, runner } = tutorial.state.getState();
       if (status === 'broken') return `step ${index + 1}: ${problem}`;
-      if (status === 'done') return null;
+      if (status === 'done') return unplayed(runner!, index + 1);
       const step = lesson.steps[index]!;
-      if (step.type === 'act') tutorial.act(step.expect);
-      else if (step.type === 'open_ranks') tutorial.ranksOpened();
+      if (step.type === 'act') {
+        const { expect } = step;
+        const max = runner!.store.getState().room!.hand?.options?.raise?.max;
+        // The size sheet sends the top of its range as all-in, which would not match.
+        if ('amount' in expect && max !== undefined && expect.amount >= max) {
+          return `step ${index + 1}: ${expect.type} ${expect.amount} is the whole stack: use all_in`;
+        }
+        tutorial.act(expect);
+      } else if (step.type === 'open_ranks') tutorial.ranksClosed();
       else tutorial.next();
       const after = tutorial.state.getState();
       if (after.index === index && after.status === 'running') {
         return `step ${index + 1}: could not get past it (${after.hint ?? 'no reason given'})`;
       }
+      // A new table: the one before it must have used up its script.
+      const left = after.runner !== runner ? unplayed(runner!, index + 1) : null;
+      if (left) return left;
     }
   } finally {
     tutorial.dispose();

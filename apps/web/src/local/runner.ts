@@ -98,6 +98,8 @@ export interface LocalRunner {
   readonly client: Pick<SocketClient, 'emitWithAck'>;
   /** Deals the first hand. */
   start(): void;
+  /** Bots with scripted moves still unused in the current hand (lesson checks). */
+  unplayed(): string[];
   act(move: Move): Ack;
   /** Turn the player's own cards face up after a hand. */
   show(): Ack;
@@ -457,6 +459,7 @@ export function createLocalRunner(
     start() {
       if (!disposed && session.getState().phase === 'idle') deal();
     },
+    unplayed: () => Object.keys(moves).filter((id) => moves[id]!.length > 0),
     act,
     show,
     nextHand,

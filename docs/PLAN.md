@@ -494,15 +494,17 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done · ⏸ deferred · 👤 
 - **Done when:** unit tests show a wrong action blocked with a hint, the right action advancing, and progress resuming after a reload.
 - _Note: GO. Lesson format in apps/web/src/tutorial; progress in localStorage; /learn is public. Findings to fix in P63: the ranks sheet can close as it opens; a bet of the whole stack authored as raise strands the player; double taps can skip the completion screen._
 
-### ⬜ P63 · Tutorial lessons 1–4
+### ✅ P63 · Tutorial lessons 1–4
 - **Needs:** P62, P56
 - **Do:** Lessons: the goal and chips; seats/button/blinds; hole cards and streets; actions.
 - **Done when:** Playwright completes lessons 1–4.
+- _Note: GO on round 2 (round 1: one false 'call or give up' rule in each of P63 and P64). Open: a double tap on Ranks can open and close the sheet in one go._
 
-### ⬜ P64 · Tutorial lessons 5–7
+### ✅ P64 · Tutorial lessons 5–7
 - **Needs:** P63
 - **Do:** Lessons: hand rankings (opens the hand-rank sheet), showdown/split/side pots, and a guided full hand. Add a "Learn the game" entry on `/` and in practice.
 - **Done when:** Playwright completes lessons 5–7 and can replay the tutorial.
+- _Note: GO on round 2. Seven lessons, Learn the game on / and in practice. Open: at 320x568 a result banner scrolls your own seat mostly out of view; a brand-new visitor to / meets username onboarding before seeing Learn the game (/learn itself needs no sign-in)._
 
 ---
 

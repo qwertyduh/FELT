@@ -4,6 +4,7 @@
  * sheet reach it). Nothing here touches the network.
  */
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router';
 import { useStore } from 'zustand';
 import { textSuits } from '../../lib/practice';
 import { TableStoreContext } from '../../lib/realtime/tableStore';
@@ -13,7 +14,7 @@ import { highlightSelector } from '../../tutorial/highlight';
 import { saveStep } from '../../tutorial/progress';
 import { YOU, type Lesson } from '../../tutorial/types';
 import type { LocalRunner } from '../../local';
-import { ActionBar } from '../ActionBar';
+import { ACTION_ARM_MS, ActionBar } from '../ActionBar';
 import { TableHandRanks } from '../hand-ranks/TableHandRanks';
 import { ResultBanner } from '../ResultBanner';
 import { ScrollMore } from '../ScrollMore';
@@ -42,12 +43,29 @@ function Coach({
 }: Leave & { lesson: Lesson; tutorial: Tutorial; state: TutorialState; held: boolean }) {
   const { index, status, settled, hint } = state;
   const step = lesson.steps[index]!;
+  // The buttons stay where they are from step to step, and "Next" turns into "Next lesson": the
+  // second tap of a double tap must not skip what the first one brought up.
+  const shown = `${index}:${status}`;
+  const [armed, setArmed] = useState('');
+  useEffect(() => {
+    const id = setTimeout(() => setArmed(shown), ACTION_ARM_MS);
+    return () => clearTimeout(id);
+  }, [shown]);
+  // `aria-disabled`, not `disabled`: keyboard focus stays on the button.
+  const tap = (run: () => void) => ({
+    'aria-disabled': armed !== shown || undefined,
+    onClick: () => {
+      if (armed === shown) run();
+    },
+  });
   // While a run-out is dealt the words wait too: they may tell how it ends.
   const text = held
     ? 'Watch the cards…'
     : status === 'broken'
       ? 'Sorry, this lesson hit a problem. Replay it or skip it.'
       : step.text;
+  /** The last lesson is over: Practice is next, and needs the step count's room. */
+  const practice = status === 'done' && !onNextLesson;
   return (
     <div
       data-testid="coach"
@@ -70,27 +88,46 @@ function Coach({
         </p>
       </ScrollMore>
       <div className="flex items-center gap-1">
-        <span data-testid="step-count" className="shrink-0 text-xs text-cream/75 tabular-nums">
+        <span
+          data-testid="step-count"
+          className={practice ? 'sr-only' : 'shrink-0 text-xs text-cream/75 tabular-nums'}
+        >
           {index + 1}/{lesson.steps.length}
         </span>
         <button
           type="button"
           className={SMALL}
           disabled={index === 0}
-          onClick={() => tutorial.back()}
+          {...tap(() => tutorial.back())}
         >
           Back
         </button>
-        <button type="button" className={SMALL} onClick={() => tutorial.replay()}>
+        <button type="button" className={SMALL} {...tap(() => tutorial.replay())}>
           Replay
         </button>
-        {status === 'done' ? (
-          <button type="button" className={MAIN} disabled={held} onClick={onNextLesson ?? onList}>
-            {onNextLesson ? 'Next lesson' : 'Finish'}
+        {practice ? (
+          <>
+            <button type="button" className={SMALL} disabled={held} {...tap(onList)}>
+              Finish
+            </button>
+            <Link
+              to="/practice"
+              className={`${MAIN} flex items-center justify-center`}
+              aria-disabled={armed !== shown || undefined}
+              onClick={(e) => {
+                if (armed !== shown) e.preventDefault();
+              }}
+            >
+              Practice
+            </Link>
+          </>
+        ) : status === 'done' ? (
+          <button type="button" className={MAIN} disabled={held} {...tap(onNextLesson!)}>
+            Next lesson
           </button>
         ) : (
           <>
-            <button type="button" className={SMALL} onClick={onSkip}>
+            <button type="button" className={SMALL} {...tap(onSkip)}>
               Skip
             </button>
             {status === 'running' && (step.type === 'read' || step.type === 'watch') ? (
@@ -98,7 +135,7 @@ function Coach({
                 type="button"
                 className={MAIN}
                 disabled={held || (step.type === 'watch' && !settled)}
-                onClick={() => tutorial.next()}
+                {...tap(() => tutorial.next())}
               >
                 Next
               </button>
@@ -153,13 +190,14 @@ function Play({
         <h1 className="min-w-0 flex-1 truncate text-center font-display text-base font-semibold text-cream">
           {lesson.title}
         </h1>
-        <TableHandRanks room={shown} userId={YOU} onOpen={() => tutorial.ranksOpened()} />
+        <TableHandRanks room={shown} userId={YOU} onClose={() => tutorial.ranksClosed()} />
       </header>
       <Coach {...leave} lesson={lesson} tutorial={tutorial} state={state} held={held} />
       <ResultBanner room={shown} userId={YOU} held={held} />
       <div
         data-testid="felt-area"
-        className="flex min-h-40 flex-1 basis-0 flex-col overflow-y-auto pt-2 [@media(max-height:600px)]:pt-0"
+        // Room above the top seat for its dealer badge, which a scrolling box would clip.
+        className="flex min-h-40 flex-1 basis-0 flex-col overflow-y-auto pt-2.5"
       >
         <Table
           room={shown}

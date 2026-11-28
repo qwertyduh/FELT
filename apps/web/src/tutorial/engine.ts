@@ -39,8 +39,11 @@ export interface Tutorial {
   next(): void;
   back(): void;
   replay(): void;
-  /** The hand-rank sheet was opened. */
-  ranksOpened(): void;
+  /**
+   * The hand-rank sheet was opened and put away again. Not on opening: the next step may deal, and
+   * a new table would take the sheet with it.
+   */
+  ranksClosed(): void;
   dispose(): void;
 }
 
@@ -366,7 +369,7 @@ export function createTutorial(lesson: Lesson, deps: TutorialDeps = {}): Tutoria
       goto(clamp(status === 'done' ? index : index - 1));
     },
     replay: () => goto(0),
-    ranksOpened() {
+    ranksClosed() {
       if (running() && step().type === 'open_ranks') advance();
     },
     dispose() {

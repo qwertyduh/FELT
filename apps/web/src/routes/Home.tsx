@@ -20,10 +20,15 @@ export function Home() {
         Create room
       </Link>
       <JoinRoom />
+      <Link
+        to="/learn"
+        className="mt-4 flex min-h-12 items-center justify-center rounded-2xl border border-brass px-4 text-base font-semibold text-brass active:brightness-90"
+      >
+        Learn the game
+      </Link>
       <nav className="mt-6 flex flex-col gap-2 underline">
         <Link to="/onboarding">Onboarding</Link>
         <Link to="/practice">Practice</Link>
-        <Link to="/learn">Learn</Link>
       </nav>
     </section>
   );
