@@ -39,7 +39,7 @@ import {
 } from '../lib/actions';
 import { OUTLINE, SHEET, SOLID, type Tap } from '../lib/actionUi';
 import { DEALS, hostStep } from '../lib/hybrid';
-import { useRoomStore } from '../lib/realtime/roomStore';
+import { useTableStore } from '../lib/realtime/tableStore';
 import type { AckResult, SocketClient } from '../lib/realtime/socketClient';
 import { chips, shortChips } from '../lib/seating';
 import { absentActor, awaitingNextHand, potTotal, readyPlayers, toCall } from '../lib/table';
@@ -300,7 +300,7 @@ export function ActionBar({
   }, [notice]);
 
   /** Our cards of this ended online hand are still face down to the others. */
-  const dealtHand = useRoomStore((s) => s.privateHand?.handId ?? null);
+  const dealtHand = useTableStore((s) => s.privateHand?.handId ?? null);
   const showable =
     room.settings.mode === 'online' &&
     me !== null &&

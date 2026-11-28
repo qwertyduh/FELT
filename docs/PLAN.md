@@ -475,10 +475,11 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done · ⏸ deferred · 👤 
 - **Do:** In `packages/bots`: `hint(state, hole)` → `{ handRank, outs, potOdds, equity, explanation }` with template explanations.
 - **Done when:** snapshot tests for 10 representative spots.
 
-### ⬜ P60 · Local game runner
+### ✅ P60 · Local game runner
 - **Needs:** P58, P34
 - **Do:** `apps/web/src/local/`: runs the engine + bots in the browser, with bot delays and equity in a Web Worker, and feeds the same room store shape the table uses.
 - **Done when:** a unit test plays 50 bot-vs-bot hands with chips conserved.
+- _Note: GO. apps/web/src/local runs the engine and bots in the browser with a worker and an inline fallback; table components now read their store from context. P61: do not await equity() after dispose; check heroView only on your turn; check the action bar while paused and when over._
 
 ### ⬜ P61 · Practice hands UI (stage 2)
 - **Needs:** P60, P40, P49, P59

@@ -1,4 +1,4 @@
-import { create } from 'zustand';
+import { create, type StoreApi } from 'zustand';
 import {
   CHAT_HISTORY_LIMIT,
   ChatMessageSchema,
@@ -87,7 +87,11 @@ export const initialRoomState: RoomStoreState = {
   hostInbox: emptyInbox,
 };
 
-export const useRoomStore = create<RoomStoreState>(() => initialRoomState);
+export type RoomStore = StoreApi<RoomStoreState>;
+/** Practice (`local/`) makes its own, so it never touches the multiplayer one below. */
+export const createRoomStore = () => create<RoomStoreState>(() => initialRoomState);
+
+export const useRoomStore = createRoomStore();
 
 /**
  * Unknown keys are ignored; anything else wrong drops the state and asks for a reload, so a table

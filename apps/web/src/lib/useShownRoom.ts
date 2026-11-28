@@ -14,7 +14,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { PublicRoomState } from '@felt/protocol';
 import { asShown, resultHeld, runoutSteps } from './cards';
-import { useRoomStore } from './realtime/roomStore';
+import { useTableStore, useTableStoreApi } from './realtime/tableStore';
 
 /** Before each street of a run-out. */
 export const STREET_STEP_MS = 1_300;
@@ -23,7 +23,7 @@ export const RESULT_BEAT_MS = 700;
 
 /** True while an all-in run-out is still being dealt: its result is not to be given away. */
 export function useResultHeld(room: PublicRoomState | null | undefined): boolean {
-  const released = useRoomStore((s) => s.releasedHandId);
+  const released = useTableStore((s) => s.releasedHandId);
   const hand = room?.hand ?? null;
   return resultHeld(hand) && hand!.handId !== released;
 }
@@ -37,12 +37,13 @@ export function useShownRoom(
   const holding = hand && resultHeld(hand) ? hand.handId : null;
   const steps = holding === null ? [] : runoutSteps(hand!.outcome!.runoutFrom!);
   const held = useResultHeld(room);
+  const store = useTableStoreApi();
   /** How far the run-out of one hand has got. */
   const [reached, setReached] = useState({ handId: '', step: 0 });
   /** The hand that was being played at the last render. */
   const watched = useRef<string | null>(null);
   useEffect(() => {
-    if (holding === null || useRoomStore.getState().releasedHandId === holding) return;
+    if (holding === null || store.getState().releasedHandId === holding) return;
     const waits = steps.map((_, i) => (i < steps.length - 1 ? STREET_STEP_MS : RESULT_BEAT_MS));
     const full = waits.reduce((sum, ms) => sum + ms, 0);
     const nextHandAt = hand!.outcome!.nextHandAt;
@@ -54,7 +55,7 @@ export function useShownRoom(
       timer = setTimeout(() => {
         setReached({ handId: holding, step: step + 1 });
         if (step + 1 < waits.length) after(step + 1);
-        else useRoomStore.setState({ releasedHandId: holding });
+        else store.setState({ releasedHandId: holding });
       }, waits[step]! * pace);
     };
     after(0);

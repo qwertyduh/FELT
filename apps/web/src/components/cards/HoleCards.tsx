@@ -2,7 +2,7 @@
  * The viewer's own two cards (P49), from `hand:private`. Only ever those of the hand on screen:
  * anything held for another hand is shown as face down until this hand's cards arrive.
  */
-import { useRoomStore } from '../../lib/realtime/roomStore';
+import { useTableStore } from '../../lib/realtime/tableStore';
 import { CardBack, PlayingCard } from './PlayingCard';
 
 const CARD = 'w-11 min-[360px]:w-13 [@media(max-height:600px)]:w-10';
@@ -19,7 +19,7 @@ export function HoleCards({
   size?: string;
   testId?: string;
 }) {
-  const own = useRoomStore((s) => s.privateHand);
+  const own = useTableStore((s) => s.privateHand);
   const cards = own?.handId === handId ? own.holeCards : null;
   return (
     <div

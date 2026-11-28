@@ -4,7 +4,7 @@
  * is never given away. Hybrid cards are real, so nothing is marked. Folded hands are not marked.
  */
 import type { PublicRoomState } from '@felt/protocol';
-import { useRoomStore } from '../../lib/realtime/roomStore';
+import { useTableStore } from '../../lib/realtime/tableStore';
 import { turnLine } from '../../lib/table';
 import { turnTimer } from '../../lib/turnClock';
 import { TurnRing } from '../TurnRing';
@@ -21,7 +21,7 @@ export function TableHandRanks({
   /** False while disconnected: whose turn it is may have changed since. */
   ready?: boolean;
 }) {
-  const own = useRoomStore((s) => s.privateHand);
+  const own = useTableStore((s) => s.privateHand);
   const { hand } = room;
   const me = room.seats.find((s) => s?.userId === userId) ?? null;
   const current =

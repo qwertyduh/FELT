@@ -8,7 +8,7 @@
  * A player cashed out as the hand ended has no seat to show cards on: theirs are shown here.
  */
 import type { PublicRoomState } from '@felt/protocol';
-import { useRoomStore } from '../lib/realtime/roomStore';
+import { useTableStore } from '../lib/realtime/tableStore';
 import { potLines } from '../lib/result';
 import { PlayingCard } from './cards/PlayingCard';
 
@@ -23,7 +23,7 @@ export function ResultBanner({
   userId: string;
   held: boolean;
 }) {
-  const names = useRoomStore((s) => s.names);
+  const names = useTableStore((s) => s.names);
   const { hand } = room;
   const outcome = hand?.outcome;
   if (!outcome) return null;
