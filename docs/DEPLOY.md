@@ -20,6 +20,8 @@ Supabase signs tokens with ES256 (JWT signing keys); JWKS is at `<url>/auth/v1/.
 
 ## Redeploy
 
+`npm run release` ships the pushed `rebuild` commit: server through Render's deploy hook, then the web app once the new server answers. Save the hook (Render > felt-server > Settings > Deploy Hook) to `~/.felt-render-hook` (mode 600); regenerate it there if it leaks. Apply database migrations first, and release between games.
+
 **Current setup:** deploy the server with Render's "Manual Deploy" (branch `rebuild`); the Railway lines below are only for the old, unused server. Deploy the web from a clean export of the commit (`git archive HEAD` into an empty folder, plus `.vercel/project.json`), so no local `.env` or test files are uploaded.
 
 Run from the repo root (the working tree is uploaded; no GitHub link).
