@@ -7,3 +7,4 @@ export * from './preflop';
 export { tableFeatures, postflopFeatures } from './features';
 export type { Bucket, Features, PostflopFeatures } from './features';
 export * from './decide';
+export * from './hint';

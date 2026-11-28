@@ -470,10 +470,11 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done · ⏸ deferred · 👤 
 - **Done when:** tests confirm only legal actions over 10k random spots; `tag` folds more pre-flop than `lp`; deterministic with a seed.
 - _Note: GO on round 2 (round 1: an unavailable raise turned into a junk call, and short stacks folded to tiny bets). Bots tag and lp; their input type cannot hold other cards or the deck. Owner to judge by playing: lp calls very widely. Open: after the flop a few tiny-price folds with small equity remain._
 
-### ⬜ P59 · Hints & explanations
+### ✅ P59 · Hints & explanations
 - **Needs:** P57
 - **Do:** In `packages/bots`: `hint(state, hole)` → `{ handRank, outs, potOdds, equity, explanation }` with template explanations.
 - **Done when:** snapshot tests for 10 representative spots.
+- _Note: GO on round 3 (earlier rounds found false statements in the explanations). hint(view, hole, randInt, iterations). Equity is against random hands. Open (taste): a draw-based fold can ignore pair outs and fold a marginally correct all-in call._
 
 ### ✅ P60 · Local game runner
 - **Needs:** P58, P34
