@@ -120,7 +120,7 @@ const worker = await live('/sw.js');
 if (
   worker.status !== 200 ||
   !worker.type.includes('javascript') ||
-  !worker.text.includes(bundles[0])
+  !worker.text.includes(bundles[0]?.slice(1) ?? '(no script in index.html)')
 )
   fail('/sw.js is missing or belongs to another build; check Vercel.');
 if ((await live('/assets/x-missing.js')).status !== 404)
