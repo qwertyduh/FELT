@@ -6,6 +6,7 @@ import { startAuth } from './lib/auth';
 import { listenForInstall } from './lib/install';
 import { registerServiceWorker } from './lib/pwa';
 import { isPublicPath } from './lib/recap';
+import { listenForSoundUnlock } from './lib/turnAlert';
 import './index.css';
 
 const root = document.getElementById('root');
@@ -16,6 +17,7 @@ if (!root) throw new Error('Missing #root element');
 if (!isPublicPath(window.location.pathname)) void startAuth();
 
 listenForInstall();
+listenForSoundUnlock();
 registerServiceWorker();
 
 createRoot(root).render(

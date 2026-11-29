@@ -2,13 +2,15 @@
  * The hand-rank sheet (PRD 5.8): the ten ranks from best to worst, each with an example, and the
  * player's own rank marked when `current` is given. Laid over the page (`data-cover`: nothing under
  * it takes a tap); a tap outside, a swipe down, Close or Escape puts it away. It pauses nothing:
- * `indicator` keeps the turn and its countdown in sight above the list.
+ * `indicator` keeps the turn and its countdown in sight above the list. Below the list, in reach
+ * of the thumb, are this device's "your turn" switches (P66).
  *
  * It knows nothing of rooms, so online, hybrid, practice and the tutorial can all use it.
  */
 import { useEffect, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { PlayingCard } from '../cards/PlayingCard';
+import { TurnAlertSettings } from '../TurnAlertSettings';
 import { RANK_ROWS, type CurrentHand } from './ranks';
 
 /** A downward drag at least this long closes the sheet. */
@@ -181,7 +183,7 @@ export function HandRanksSheet({
                       <PlayingCard
                         card={card}
                         // All ten fit a 568px screen without scrolling.
-                        className="w-7 min-[360px]:w-8 [@media(max-height:600px)]:w-[1.625rem] [@media(min-height:700px)]:min-[360px]:w-9"
+                        className="w-7 [@media(max-height:600px)]:w-[1.5rem] [@media(min-height:700px)]:min-[360px]:w-9"
                       />
                     </span>
                   ))}
@@ -198,6 +200,7 @@ export function HandRanksSheet({
             Your best now: <span className="font-semibold">{current.name}</span>
           </p>
         )}
+        <TurnAlertSettings />
       </div>
     </div>,
     document.body,

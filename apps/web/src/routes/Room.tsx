@@ -34,6 +34,7 @@ import {
   createSocketClient,
   type SocketClient,
 } from '../lib/realtime/socketClient';
+import { useWakeLock } from '../lib/useWakeLock';
 
 const PRIMARY =
   'min-h-14 w-full rounded-2xl bg-brass px-4 text-lg font-semibold text-felt-950 transition active:brightness-90 disabled:bg-felt-800 disabled:text-cream/40';
@@ -267,6 +268,7 @@ function EnteredScreen({
 }) {
   const room = useRoomStore((s) => s.room);
   const mine = room?.seats.find((s) => s?.userId === userId) ?? null;
+  useWakeLock(mine !== null && room?.status !== 'ended');
   if (room?.status === 'ended') {
     // `session:recap` comes just before this state, and takes the screen over (`Body`).
     return (

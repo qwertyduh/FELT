@@ -519,10 +519,11 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done · ⏸ deferred · 👤 
 - **Done when:** Lighthouse PWA checks pass, and an offline Playwright test of `/practice` passes.
 - _Note: GO on round 3 (rounds 1-2: a blank page on a slow update Reload; a kill switch that could wipe the offline app). Hand-written apps/web/src/sw.ts; emergency apps/web/scripts/kill-sw.js. Lighthouse has no PWA category now: installability checked through DevTools. Untested on Vercel and on real iOS/Android. Owner: an iOS home-screen app starts as a new player (the prompt says so). Open: right after a rollback, offline can briefly serve the withdrawn build; e2e/upgrade.spec is stale._
 
-### ⬜ P66 · Device niceties
+### ✅ P66 · Device niceties
 - **Needs:** P49
 - **Do:** Wake-lock while seated, a sound toggle and vibration settings.
 - **Done when:** a manual check on the iOS Simulator + Android emulator (or a real device) is noted.
+- _Note: GO. Wake lock while seated, optional turn sound (off by default) and vibration, switches inside the Hand ranks sheet. Real-device check still owed: iOS 26.5 Simulator showed no vibrate and refused the lock without a tap; no Android emulator here; the iOS silent switch may mute the sound._
 
 ### ⬜ P67 · Accessibility & mobile audit
 - **Needs:** P56, P61

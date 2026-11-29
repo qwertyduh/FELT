@@ -14,6 +14,7 @@ import { usePressGuard } from '../../lib/usePressGuard';
 import { useShownRoom } from '../../lib/useShownRoom';
 import { useStillCards } from '../../lib/useStillCards';
 import { useTurnSignal } from '../../lib/useTurnSignal';
+import { useWakeLock } from '../../lib/useWakeLock';
 import {
   createLocalRunner,
   useLocalSession,
@@ -140,6 +141,8 @@ function Game({
   const { room: shown, held } = useShownRoom(live);
   const session = useLocalSession(runner);
   useTurnSignal(live, userId);
+  // Until the session is over: there is nothing left to watch then.
+  useWakeLock(session.over === null);
   const [hints, setHints] = useState(readHints);
   /** The turn "What should I do?" was asked on. */
   const [asked, setAsked] = useState<string | null>(null);

@@ -1,17 +1,7 @@
-/** Vibrates once when it becomes your turn (PRD 5.11, P49). */
+/** Vibrates and sounds once when it becomes your turn (PRD 5.11, P49, P66), as set. */
 import { useEffect, useRef } from 'react';
 import type { PublicRoomState } from '@felt/protocol';
-
-export const TURN_VIBRATION: readonly number[] = [200, 100, 200];
-
-/** Not everywhere: iOS has no `vibrate`, and some browsers refuse it. */
-function buzz() {
-  try {
-    if (typeof navigator.vibrate === 'function') navigator.vibrate([...TURN_VIBRATION]);
-  } catch {
-    // The screen already says it is your turn.
-  }
-}
+import { signalTurn } from './turnAlert';
 
 export function useTurnSignal(room: PublicRoomState, userId: string): void {
   const { hand } = room;
@@ -27,7 +17,7 @@ export function useTurnSignal(room: PublicRoomState, userId: string): void {
     if (turn === null) told.current = null;
     else if (live && told.current !== turn) {
       told.current = turn;
-      buzz();
+      signalTurn();
     }
   }, [turn, live]);
 }
