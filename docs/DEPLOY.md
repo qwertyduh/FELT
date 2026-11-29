@@ -63,8 +63,26 @@ npm run sandbox:down    # stops it and discards its rooms
 
 ## Env var names
 
-- **Railway `server`:** `NODE_ENV=production`, `HOST=0.0.0.0`, `LOG_LEVEL=info`, `PORT` (injected by Railway), `REDIS_URL` (reference `${{Redis.REDIS_URL}}`), `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` (secret), `WEB_ORIGIN` (comma-separated exact origins, no trailing slash), `RAILWAY_DOCKERFILE_PATH=apps/server/Dockerfile`. Optional: `TRUST_PROXY` (defaults to true in production, false elsewhere), `SUPABASE_JWKS_URL`, `SUPABASE_API_URL` (where database calls go, if not `SUPABASE_URL`; https). Never set `LOCAL_SANDBOX` on a deployment.
-- **Vercel `felt` (Production):** `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (public), `VITE_SERVER_URL`. Vite inlines these at build time, so redeploy after changing them.
+- **Railway `server`:** `NODE_ENV=production`, `HOST=0.0.0.0`, `LOG_LEVEL=info`, `PORT` (injected by Railway), `REDIS_URL` (reference `${{Redis.REDIS_URL}}`), `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` (secret), `WEB_ORIGIN` (comma-separated exact origins, no trailing slash), `RAILWAY_DOCKERFILE_PATH=apps/server/Dockerfile`. Optional: `TRUST_PROXY` (defaults to true in production, false elsewhere), `SUPABASE_JWKS_URL`, `SUPABASE_API_URL` (where database calls go, if not `SUPABASE_URL`; https). Never set `LOCAL_SANDBOX` on a deployment. Optional error reporting: `SENTRY_DSN`, `SENTRY_TEST` (see below).
+- **Vercel `felt` (Production):** `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (public), `VITE_SERVER_URL`, optional `VITE_SENTRY_DSN`. Vite inlines these at build time, so redeploy after changing them.
+
+## Error reporting and metrics (P68)
+
+Error reporting is **off** until a DSN is set; no Sentry account exists yet. To turn it on:
+
+1. Create a free account at sentry.io and two projects: `felt-web` (platform React) and `felt-server` (platform Node.js). Skip the setup wizard; the code is already in place. Copy each project's DSN (Project Settings > Client Keys).
+2. In each project, under Security & Privacy, turn on **Prevent Storing of IP Addresses** (Sentry sees the sender's IP whatever the app sends).
+3. Server: Render > felt-server > Environment, add `SENTRY_DSN` = the `felt-server` DSN, then Manual Deploy (between games).
+4. Web: Vercel > `felt` > Settings > Environment Variables (Production), add `VITE_SENTRY_DSN` = the `felt-web` DSN, then redeploy (the value is built into the bundle).
+5. Check the server: also set `SENTRY_TEST=true` on Render; each start then sends one `TelemetryTestError`. Remove it afterwards. Check the web app: in the browser console on the live site run `setTimeout(() => { throw new TypeError('test') })`.
+
+To turn it off, delete the variable and redeploy.
+
+**What is sent:** the error's type, stack frames of the app's own files, and where it happened (a fixed label, and the socket event name). **Never sent:** the error message, URLs, breadcrumbs, request data, users, ids, room codes, recap slugs, names, chat, cards or tokens. So an event reads like `TypeError: handler failed`; the details are in the Render log at the same time (`roomCode`, `handId`, `userId`). Anything new to report must be added to the lists in `packages/protocol/src/telemetry.ts`.
+
+Limits: at most 20 events a minute from the server and 10 per page load on the web. Nothing is sent with `LOG_LEVEL=silent`, or for errors while the device is offline. Web stack frames are minified (no source maps are uploaded).
+
+**Metrics** are log lines only (no endpoint). Once a minute, when there is something to say, Render's log shows `"msg":"metrics"` with `activeRooms` (rooms in memory), `sockets`, `pendingJoinRequests`, and for that minute `reconnects` (same user back within 2 min, including planned token-refresh reconnects), `actions`, `actionP50Ms`, `actionP95Ms`, `actionMaxMs` (`game:act`, received to answered).
 
 ## Notes
 

@@ -78,6 +78,16 @@ export class RoomRegistry {
     return this.actors.size;
   }
 
+  /** Metric: unanswered, unexpired join requests in the rooms held in memory. */
+  pendingJoinRequests(): number {
+    const now = this.clock.now();
+    let count = 0;
+    for (const actor of this.actors.values()) {
+      count += actor.state().requests.filter((r) => r.kind === 'join' && r.expiresAt > now).length;
+    }
+    return count;
+  }
+
   /** Unknown room -> null. Redis failures and unreadable records reject. */
   get(code: RoomCode): Promise<RoomActor | null> {
     const live = this.actors.get(code);

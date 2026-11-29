@@ -77,6 +77,12 @@ export const envSchema = z
     LOCAL_SANDBOX: z.enum(['true', 'false']).optional(),
     /** Server-only secret. Required in production; without it the username routes answer 503. */
     SUPABASE_SERVICE_ROLE_KEY: z.string().trim().min(1).optional(),
+    /** Error reporting (P68). Unset: nothing is ever sent. An unusable value is ignored. */
+    SENTRY_DSN: z.string().trim().optional(),
+    /** `true` sends one test error at boot, to check the DSN. */
+    SENTRY_TEST: z.string().trim().optional(),
+    /** Set by Render; names the release in error reports. */
+    RENDER_GIT_COMMIT: z.string().trim().optional(),
     NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
     LOG_LEVEL: z
       .enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'])

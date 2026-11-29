@@ -10,6 +10,7 @@ import {
   type ServerToClientEvents,
   type UpgradeRequiredData,
 } from '@felt/protocol';
+import type { Metrics } from '../telemetry/metrics';
 
 export type SocketAuthCode = 'unauthorized' | 'token_expired' | 'auth_unavailable';
 
@@ -29,6 +30,8 @@ export interface RealtimeDeps {
   /** Same allow-list as REST CORS. */
   origins: readonly string[];
   timers?: Timers;
+  /** Counts reconnects and times game actions. */
+  metrics?: Metrics;
   /** Later phases register their handlers here. */
   registrars?: SocketRegistrar[];
 }
@@ -48,6 +51,21 @@ declare module 'fastify' {
 }
 
 export const MAX_HTTP_BUFFER_SIZE = 64 * 1024;
+
+/** Action latency: from a `game:act` arriving to its answer (queue, rules, save and publish). */
+function timeActions(socket: FeltSocket, metrics: Metrics): void {
+  socket.use((packet, next) => {
+    const ack: unknown = packet[packet.length - 1];
+    if (packet[0] === 'game:act' && typeof ack === 'function') {
+      const started = performance.now();
+      packet[packet.length - 1] = (answer: unknown) => {
+        metrics.action(performance.now() - started);
+        (ack as (a: unknown) => void)(answer);
+      };
+    }
+    next();
+  });
+}
 
 /**
  * Attaches Socket.io at `/socket.io`.
@@ -124,6 +142,7 @@ export function attachRealtime(app: FastifyInstance, deps: RealtimeDeps): Realti
     const { userId, exp } = s.data.user;
     count += 1;
     app.log.info({ userId }, 'socket connected');
+    deps.metrics?.connected(userId);
 
     // Disconnect at token expiry. Token refresh needs a protocol event (decision pending):
     // until then the client reconnects with a fresh token.
@@ -136,10 +155,12 @@ export function attachRealtime(app: FastifyInstance, deps: RealtimeDeps): Realti
     s.on('disconnect', (reason) => {
       timers.clearTimeout(timer);
       count -= 1;
-      app.log.info({ userId, reason }, 'socket disconnected');
+      deps.metrics?.disconnected(userId);
+      app.log.info({ userId, roomCode: s.data.roomCode, reason }, 'socket disconnected');
     });
 
     installGuards(s, timers.now, app.log);
+    if (deps.metrics) timeActions(s, deps.metrics);
     for (const r of registrars) r(s, app.log);
   });
 

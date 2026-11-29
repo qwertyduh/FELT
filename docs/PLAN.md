@@ -531,10 +531,11 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done · ⏸ deferred · 👤 
 - **Done when:** no axe violations on the main screens; screenshots of the width sweep.
 - _Note: GO. No axe violations on the audited screens, 320-430px sweep. Not audited: appeal, force-fold, host-transfer, upgrade/offline screens, install prompt, toasts; no real screen reader or phone. Open (older): 9 players at 320x568 with a request card scrolls your own seat out of view (actions.spec fails on this); practice setup, buy-in, create, learn list and recap scroll vertically at 320x568._
 
-### ⬜ P68 · Observability
+### 🟨 P68 · 👤 Observability
 - **Needs:** P13
 - **Do:** Sentry on web + server, structured log fields, and basic metrics (active rooms, sockets, pending requests).
 - **Done when:** a test error appears in Sentry from both apps.
+- _Note: code GO; off unless SENTRY_DSN / VITE_SENTRY_DSN are set, error messages never sent, metrics logged every 60s. Owed by the owner: create a Sentry project and confirm a test error appears (docs/DEPLOY.md)._
 
 ### ⬜ P69 · Load test
 - **Needs:** P51

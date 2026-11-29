@@ -55,7 +55,7 @@ export class KeepAliveService {
       await this.deps.store.touch(code, members(room));
     } catch (err) {
       this.deps.log.warn(
-        { code, err: err instanceof Error ? err.name : 'unknown' },
+        { roomCode: code, err: err instanceof Error ? err.name : 'unknown' },
         'room keep-alive failed',
       );
     }

@@ -32,6 +32,9 @@ import { PresenceService } from './rooms/presenceService';
 import { KeepAliveService } from './rooms/keepAlive';
 import { StateBroadcaster } from './rooms/broadcaster';
 import { roomChannel } from './realtime/channels';
+import type { ErrorReporter } from './telemetry/errors';
+import { CAUSE, reportLogLine } from './telemetry/logReports';
+import { Metrics, METRICS_INTERVAL_MS } from './telemetry/metrics';
 
 function hasPinoPretty(): boolean {
   try {
@@ -63,6 +66,10 @@ export interface AppDeps {
   presenceDebounceMs?: number;
   /** How often connected rooms have their TTL refreshed (default 5 min). */
   keepAliveMs?: number;
+  /** Where logged errors are also sent. Omitted or null: nowhere. */
+  reporter?: ErrorReporter | null;
+  /** How often the metrics line is logged (default 60s). */
+  metricsIntervalMs?: number;
 }
 
 /**
@@ -151,9 +158,24 @@ export function formatLogObject(obj: Record<string, unknown>): Record<string, un
 function loggerOptions(
   env: Env,
   logStream?: AppDeps['logStream'],
+  reporter?: ErrorReporter | null,
 ): NonNullable<FastifyServerOptions['logger']> {
   return {
     level: env.LOG_LEVEL,
+    ...(reporter
+      ? {
+          hooks: {
+            logMethod(args, method, level) {
+              try {
+                reportLogLine(reporter, args, level);
+              } catch {
+                // Reporting never gets in the way of the log.
+              }
+              method.apply(this, args);
+            },
+          },
+        }
+      : {}),
     formatters: { log: formatLogObject },
     serializers: {
       // Own enumerable fields on Errors (`token`, `nested.password`...) are sanitised too.
@@ -176,7 +198,7 @@ function loggerOptions(
 
 export async function buildApp(env: Env, deps: AppDeps): Promise<FastifyInstance> {
   const app = Fastify({
-    logger: loggerOptions(env, deps.logStream),
+    logger: loggerOptions(env, deps.logStream, deps.reporter),
     trustProxy: env.TRUST_PROXY,
   });
 
@@ -185,11 +207,13 @@ export async function buildApp(env: Env, deps: AppDeps): Promise<FastifyInstance
     issuer: issuerFor(env.SUPABASE_URL),
     keySet: deps.keySet ?? createRemoteKeySet(env.SUPABASE_JWKS_URL),
   });
+  const metrics = new Metrics();
   app.decorate(
     'realtime',
     attachRealtime(app, {
       verify,
       origins: env.WEB_ORIGIN,
+      metrics,
       ...(deps.realtimeTimers ? { timers: deps.realtimeTimers } : {}),
     }),
   );
@@ -221,7 +245,12 @@ export async function buildApp(env: Env, deps: AppDeps): Promise<FastifyInstance
   };
   const commitError = (err: unknown, room: Readonly<RoomRecord>): void =>
     app.log.error(
-      { code: room.code, err: err instanceof Error ? err.name : 'unknown' },
+      {
+        roomCode: room.code,
+        handId: room.game?.hand?.handId,
+        err: err instanceof Error ? err.name : 'unknown',
+        [CAUSE]: err,
+      },
       'room commit hook failed',
     );
   const roomRegistry: RoomRegistry | null = roomStore
@@ -235,7 +264,7 @@ export async function buildApp(env: Env, deps: AppDeps): Promise<FastifyInstance
           late.presence?.loaded(room);
         },
         onReload: (room, before) => {
-          app.log.warn({ code: room.code }, 'room was written elsewhere; loaded again');
+          app.log.warn({ roomCode: room.code }, 'room was written elsewhere; loaded again');
           try {
             committed(room, before);
             late.joins?.reloaded(room, before);
@@ -246,6 +275,16 @@ export async function buildApp(env: Env, deps: AppDeps): Promise<FastifyInstance
       })
     : null;
   app.decorate('roomRegistry', roomRegistry);
+  const metricsTimer = setInterval(() => {
+    const line = metrics.take({
+      activeRooms: roomRegistry?.activeRooms ?? 0,
+      sockets: app.realtime.connectedCount(),
+      pendingJoinRequests: roomRegistry?.pendingJoinRequests() ?? 0,
+    });
+    if (line) app.log.info({ metrics: line }, 'metrics');
+  }, deps.metricsIntervalMs ?? METRICS_INTERVAL_MS);
+  metricsTimer.unref();
+  app.addHook('onClose', async () => clearInterval(metricsTimer));
   app.addHook('onClose', async () => {
     await roomRegistry?.dispose();
   });

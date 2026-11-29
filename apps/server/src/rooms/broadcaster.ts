@@ -8,13 +8,14 @@
  */
 import { PublicRoomStateSchema, type PublicRoomState, type RoomCode } from '@felt/protocol';
 import type { Realtime } from '../realtime';
+import { CAUSE } from '../telemetry/logReports';
 import { memberChannel, roomChannel } from '../realtime/channels';
 import type { FeltSocket } from '../realtime/handlers';
 import { liveHandOf, toPublicState } from './publicState';
 import type { RoomRecord } from './roomStore';
 
 export interface BroadcasterOptions {
-  log: { error(obj: Record<string, unknown>, msg: string): void };
+  log: { error(obj: Record<string | symbol, unknown>, msg: string): void };
 }
 
 interface Published {
@@ -88,10 +89,13 @@ export class StateBroadcaster {
       if (parsed.success) return parsed.data;
       // Field paths only: never log the state itself.
       const paths = parsed.error.issues.slice(0, 5).map((i) => i.path.map(String).join('.'));
-      this.opts.log.error({ code: room.code, paths }, 'invalid public room state');
+      this.opts.log.error({ roomCode: room.code, paths }, 'invalid public room state');
     } catch (err) {
       const name = err instanceof Error ? err.name : 'unknown';
-      this.opts.log.error({ code: room.code, err: name }, 'public room state failed');
+      this.opts.log.error(
+        { roomCode: room.code, err: name, [CAUSE]: err },
+        'public room state failed',
+      );
     }
     return null;
   }

@@ -1,6 +1,11 @@
 import { buildApp } from './app';
 import { loadEnv } from './config/env';
 import { closeRedis, connectRedis, createRedis } from './config/redis';
+import { createReporter } from './telemetry/errors';
+import { CAUSE } from './telemetry/logReports';
+
+/** How long an exiting process waits for its last error report. */
+const FLUSH_MS = 2_000;
 
 async function main(): Promise<void> {
   let env;
@@ -17,8 +22,21 @@ async function main(): Promise<void> {
     warn: (obj, msg) => late.app?.log.warn(obj, msg),
     info: (obj, msg) => late.app?.log.info(obj, msg),
   });
-  const server = await buildApp(env, { redis });
+  const reporter = await createReporter({
+    dsn: env.SENTRY_DSN,
+    environment: env.NODE_ENV,
+    release: env.RENDER_GIT_COMMIT,
+    warn: (msg) => console.warn(msg),
+  });
+  const server = await buildApp(env, { redis, reporter });
   late.app = server;
+  if (reporter) {
+    // Covers unhandled rejections too. The process still exits, once the report is away.
+    process.on('uncaughtException', (err) => {
+      server.log.fatal({ err, [CAUSE]: err }, 'uncaught exception');
+      void reporter.flush(FLUSH_MS).finally(() => process.exit(1));
+    });
+  }
 
   let shuttingDown = false;
   const shutdown = async (signal: string): Promise<void> => {
@@ -28,9 +46,11 @@ async function main(): Promise<void> {
     try {
       await server.close();
       await closeRedis(redis);
+      await reporter?.flush(FLUSH_MS);
       process.exit(0);
     } catch (err) {
       server.log.error(err, 'error during shutdown');
+      await reporter?.flush(FLUSH_MS);
       process.exit(1);
     }
   };
@@ -42,7 +62,13 @@ async function main(): Promise<void> {
     await server.listen({ port: env.PORT, host: env.HOST });
   } catch (err) {
     server.log.error(err, 'failed to start');
+    await reporter?.flush(FLUSH_MS);
     process.exit(1);
+  }
+  if (reporter && env.SENTRY_TEST === 'true') {
+    const err = new Error('test');
+    err.name = 'TelemetryTestError';
+    server.log.error({ err }, 'telemetry test event');
   }
 }
 

@@ -23,6 +23,7 @@ services:
         value: https://zhggexxpffjbpunnchuk.supabase.co
       - key: SUPABASE_SERVICE_ROLE_KEY
         sync: false
+      # Optional, added by hand in the dashboard: SENTRY_DSN (see docs/DEPLOY.md).
       - key: REDIS_URL
         fromService:
           type: keyvalue

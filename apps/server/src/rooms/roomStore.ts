@@ -285,7 +285,10 @@ export class RoomStore {
     }
     if (!this.reported.has(code)) {
       this.reported.add(code);
-      this.opts.log?.error({ code, issues }, 'stored room record is invalid; left untouched');
+      this.opts.log?.error(
+        { roomCode: code, issues },
+        'stored room record is invalid; left untouched',
+      );
     }
     throw new RoomRecordInvalidError();
   }

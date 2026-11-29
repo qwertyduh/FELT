@@ -347,6 +347,7 @@ Web and server deploy separately and open tabs keep old bundles.
 | `REDIS_URL` | server | Railway Redis reference variable in prod |
 | `WEB_ORIGIN` | server | CORS / socket origin allow-list |
 | `PORT` | server | Injected by Railway |
+| `SENTRY_DSN`, `VITE_SENTRY_DSN` | server, web | Optional; error reporting is off without them |
 
 Environments: `local` (Compose + Supabase), `preview` (Vercel previews → Railway staging environment), `production`.
 
@@ -356,8 +357,8 @@ CLIs: `supabase`, `vercel` and `railway`, each logged in by the developer.
 
 ## 13. Observability
 - Structured logs (Fastify's pino) with `roomCode`, `handId` and `userId`, never card data.
-- Error tracking with Sentry on web and server.
-- Basic metrics: active rooms, connected sockets, action latency, reconnects, pending join requests.
+- Error tracking with Sentry on web and server, off unless a DSN is set. Reports are rebuilt from an allow-list (`packages/protocol/src/telemetry.ts`): no messages, URLs, ids, names or game data.
+- Basic metrics: active rooms, connected sockets, action latency, reconnects, pending join requests. Logged once a minute; no endpoint. Setup: `DEPLOY.md`.
 
 ---
 

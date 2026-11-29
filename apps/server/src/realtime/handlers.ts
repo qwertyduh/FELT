@@ -10,6 +10,7 @@ import {
   type ServerToClientEvents,
 } from '@felt/protocol';
 import type { Socket } from 'socket.io';
+import { CAUSE } from '../telemetry/logReports';
 import { TokenBucket } from './rateLimit';
 
 export interface SocketUser {
@@ -45,7 +46,7 @@ export type ClientEventHandler<K extends ClientEventName> = (
 ) => Ack | void | Promise<Ack | void>;
 
 export interface SocketLogger {
-  warn(obj: Record<string, unknown>, msg: string): void;
+  warn(obj: Record<string | symbol, unknown>, msg: string): void;
 }
 
 type RawSocket = { on(e: string, l: (...a: unknown[]) => void): void };
@@ -147,7 +148,10 @@ export function onClientEvent<K extends ClientEventName>(
           {
             event: name,
             userId: socket.data.user.userId,
+            roomCode: socket.data.roomCode,
+            handId: (parsed.data as { handId?: string } | undefined)?.handId,
             err: err instanceof Error ? err.name : 'unknown',
+            [CAUSE]: err,
           },
           'handler failed',
         );
