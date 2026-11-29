@@ -89,7 +89,7 @@ export function SeatMap({
     <div className="relative h-80 w-full shrink-0 [--seat-w:4.25rem] min-[360px]:[--seat-w:5rem]">
       <div
         aria-hidden="true"
-        className="absolute inset-x-12 inset-y-9 rounded-[50%] border-4 border-brass-dim bg-felt-800"
+        className="absolute inset-x-12 inset-y-9 felt-surface rounded-[50%]"
       />
       <p className="absolute inset-0 flex items-center justify-center text-sm text-cream/75 tabular-nums">
         {taken} of {count} seated

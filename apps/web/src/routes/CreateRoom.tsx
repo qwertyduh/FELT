@@ -351,7 +351,7 @@ export function CreateRoom() {
         </div>
 
         {/* Stays within thumb reach however far the form is scrolled. */}
-        <div className="sticky bottom-0 -mx-4 mt-auto border-t border-felt-700 bg-felt-900 px-4 pt-3 pb-[max(0.25rem,env(safe-area-inset-bottom))]">
+        <div className="sticky bottom-0 -mx-4 mt-auto border-t border-felt-700 bg-night px-4 pt-3 pb-[max(0.25rem,env(safe-area-inset-bottom))]">
           {serverError && (
             <p
               role="alert"

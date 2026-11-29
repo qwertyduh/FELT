@@ -78,7 +78,7 @@ function Screen({
         {children}
       </div>
       {actions && (
-        <div className="sticky bottom-0 -mx-4 flex flex-col gap-3 bg-felt-900 px-4 pt-3 pb-1">
+        <div className="sticky bottom-0 -mx-4 flex flex-col gap-3 bg-night px-4 pt-3 pb-1">
           {actions}
         </div>
       )}
@@ -142,7 +142,7 @@ function PreviewScreen({
           <Fact label="Seats taken" value={`${preview.seatsTaken} of ${preview.maxSeats}`} />
         </dl>
       </div>
-      <div className="sticky bottom-0 -mx-4 bg-felt-900 px-4 pt-3 pb-1">
+      <div className="sticky bottom-0 -mx-4 bg-night px-4 pt-3 pb-1">
         {problem && (
           <p role="alert" className="mb-3 text-center text-base text-chip-red">
             {problem}

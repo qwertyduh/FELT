@@ -97,7 +97,7 @@ function Setup({
         />
         Show hints
       </label>
-      <div className="sticky bottom-0 -mx-4 mt-auto bg-felt-900 px-4 pt-2 pb-1">
+      <div className="sticky bottom-0 -mx-4 mt-auto bg-night px-4 pt-2 pb-1">
         <button
           type="button"
           className="min-h-14 w-full rounded-2xl bg-brass px-4 text-lg font-semibold text-felt-950 active:brightness-90"

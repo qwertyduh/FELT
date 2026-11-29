@@ -47,7 +47,7 @@ export function ShareBar({
   }
 
   return (
-    <div className="sticky bottom-0 -mx-4 flex flex-col gap-2 border-t border-felt-700 bg-felt-900 px-4 pt-2 pb-1">
+    <div className="sticky bottom-0 -mx-4 flex flex-col gap-2 border-t border-felt-700 bg-night px-4 pt-2 pb-1">
       {state.kind === 'done' ? (
         <>
           <a

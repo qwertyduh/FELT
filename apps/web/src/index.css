@@ -1,12 +1,15 @@
 @import 'tailwindcss';
 
 @theme {
+  /* The room around the table: everything sits on this. */
+  --color-night: #03130d;
   --color-felt-950: #06261c;
   --color-felt-900: #0b3d2e;
   --color-felt-800: #11503c;
   --color-felt-700: #1b6a50;
   --color-cream: #f4f1e8;
   --color-brass: #d8b45f;
+  --color-brass-lit: #ebcd7e;
   --color-brass-dim: #9c8140;
   --color-chip-red: #f08a7c;
   --color-chip-green: #9be0b0;
@@ -32,7 +35,7 @@ body,
 
 body {
   margin: 0;
-  background: #0b3d2e;
+  background: var(--color-night);
   color: #f4f1e8;
   font-family:
     system-ui,
@@ -41,6 +44,37 @@ body {
     Roboto,
     sans-serif;
   -webkit-text-size-adjust: 100%;
+}
+
+/* A lamp over the table and a little paper grain, painted once behind every screen. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.09'/%3E%3C/svg%3E"),
+    radial-gradient(120% 70% at 50% 0%, #0d3d2c 0%, transparent 70%);
+}
+
+/* The playing surface: lit felt inside a leather rail. */
+@utility felt-surface {
+  border: 3px solid var(--color-brass-dim);
+  background: radial-gradient(
+    ellipse at 50% 42%,
+    var(--color-felt-800) 0%,
+    var(--color-felt-900) 72%,
+    var(--color-felt-950) 100%
+  );
+  box-shadow:
+    0 0 0 5px #2a1310,
+    0 16px 36px rgb(0 0 0 / 0.65),
+    inset 0 0 28px rgb(0 0 0 / 0.4);
+}
+
+@utility grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.35'/%3E%3C/svg%3E");
 }
 
 @layer base {
@@ -56,6 +90,7 @@ body {
   *::after {
     animation-duration: 0.01ms !important;
     animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
 }
@@ -80,5 +115,15 @@ body {
   to {
     opacity: 1;
     transform: none;
+  }
+}
+
+/* Chips and cards hanging in the air on the home page. */
+@keyframes felt-float {
+  from {
+    transform: translateY(-4px);
+  }
+  to {
+    transform: translateY(5px);
   }
 }

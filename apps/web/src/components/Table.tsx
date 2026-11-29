@@ -340,10 +340,7 @@ export function Table({
       // The felt is wide and the seats narrow, for the board between them.
       className="relative -mx-2 max-h-[32rem] min-h-64 flex-1 shrink-0 [--seat-w:4.25rem]"
     >
-      <div
-        aria-hidden="true"
-        className="absolute inset-x-8 inset-y-7 rounded-[45%] border-4 border-brass-dim bg-felt-800"
-      />
+      <div aria-hidden="true" className="absolute inset-x-8 inset-y-7 felt-surface rounded-[45%]" />
       <div className="absolute inset-x-[calc(var(--seat-w)+1px)] inset-y-14 flex flex-col items-center justify-center text-center">
         <Middle room={room} />
       </div>
