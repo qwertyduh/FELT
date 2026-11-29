@@ -48,14 +48,11 @@ export interface TableSnapshot {
   startingStack: number;
 }
 
-function shownHands({ state, runoutFrom, shown, aggressor }: LocalHand): ShownHand[] {
+function shownHands({ state, shown, aggressor }: LocalHand): ShownHand[] {
   const { result } = state;
   if (state.street !== 'ended' || !result) return [];
-  const byRules = new Set(
-    runoutFrom === undefined
-      ? result.awards.filter((a) => a.contested).flatMap((a) => [...a.winners])
-      : result.showdown.map((s) => s.playerId),
-  );
+  // Everyone who reached the showdown; empty when the others folded.
+  const byRules = new Set(result.showdown.map((s) => s.playerId));
   const lead = state.players.find((p) => p.playerId === aggressor && p.status !== 'folded');
   const first = lead?.seat ?? state.button + 1;
   const order = (seat: number) => (seat - first + MAX_SEATS) % MAX_SEATS;

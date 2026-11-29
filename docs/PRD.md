@@ -125,7 +125,7 @@ Chips exist only for the length of a game. The host sets a minimum buy-in and ap
 - Streets: pre-flop → flop → turn → river → showdown.
 - Actions: fold, check, call, bet/raise (with min-raise rules), all-in.
 - Side pots are computed automatically, and tied hands split the pot.
-- Showdown reveals cards in the correct order, and losing players may muck.
+- Showdown reveals, in the correct order, the cards of every player still in the hand. Folded hands stay hidden unless their owner shows them.
 - Turn timer: on expiry the player auto-checks if possible, otherwise auto-folds. A move arriving up to about 1s late still counts. Two consecutive timeouts sit the player out, and their screen says so with an **I'm back** button. A turn that ran out while the server was down does not count: the player gets a short new clock.
 - End-of-hand summary: winner(s), winning hand name, pot(s) awarded.
 

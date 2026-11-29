@@ -258,7 +258,7 @@ Defined once in `packages/protocol` (types + Zod). Client → server events use 
 | `host:mute` | `{ userId, muted }`. Stops that user's chat and reactions; kept in the room record by user, so it survives restarts, rejoining and a change of host. The host cannot mute themselves, but one muted before taking over may lift it | Host |
 | `host:seat_hold` | `{ minutes }` (1–30, default 3; applies to later disconnects) | Host |
 | `host:force_fold` | `{ handId, turnSeq, userId }`. Folds a disconnected player on turn, only with the turn timer off; cannot be undone | Host |
-| `hand:show` | `{ handId }`. Turns your own cards face up after an online hand ends (fold-out winner, mucked or folded), until the next deal | Admitted player dealt into the hand, online |
+| `hand:show` | `{ handId }`. Turns your own cards face up after an online hand ends (fold-out winner, or folded), until the next deal | Admitted player dealt into the hand, online |
 | `host:advance_street` | `{ handId, turnSeq, street, cards? }` | Host, hybrid |
 | `host:award` | `{ handId, turnSeq, awards: [{ potId, winners }] }` (every pot) | Host, hybrid |
 | `host:dispute` | `{ handId }` | Any seated player or the host, during the 5s award window (hybrid) |
@@ -308,7 +308,7 @@ Web and server deploy separately and open tabs keep old bundles.
 **Ended hybrid hand:** nothing is scheduled (`game.nextHandAt` null); the hand stays in `room:state` until the host's `host:start`. Only a game that is `ending` schedules anything: the end itself. A deal time stored for a hybrid room by an earlier server is ignored. `room:state.hand.boardDealt` (hybrid only: 0, 3, 4 or 5) is how far the host has dealt the real board; for an ended hand it comes from `hand.endedOn`, the street it ended on.
 
 **Ended online hand:** `room:state.hand.outcome` = `{ runoutFrom, hands: [{ userId, cards, handName, voluntary }], awards, nextHandAt }`.
-- Revealed by the rules: after an all-in run-out (`runoutFrom` 0, 3 or 4: board cards face up when betting closed) every hand still contesting; after any other showdown only the winners of contested pots; after everyone folds nothing. Others appear only via `hand:show`.
+- Revealed by the rules: after a showdown every hand still contesting (`runoutFrom` 0, 3 or 4 marks an all-in run-out: board cards face up when betting closed); after everyone folds nothing. Others appear only via `hand:show`.
 - The state arrives with the full board and final stacks. A client with `runoutFrom` set turns the hands face up first, then the rest of the board street by street (at most 1.5s a step), and only then shows the result.
 - Next deal: 5s after a fold-out, 8s after a showdown, plus 2s per run-out street. A `hand:show` leaves at least 3s more.
 

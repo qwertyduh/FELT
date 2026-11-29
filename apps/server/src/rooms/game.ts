@@ -548,8 +548,8 @@ const hybridOnly = (room: Readonly<RoomRecord>, what: string): GameResult | null
   room.settings.mode === 'hybrid' ? null : refuse(room, 'wrong_mode', what);
 
 /**
- * `hand:show` (online): turn your own cards face up once the hand has ended, whether you won it,
- * mucked at showdown or folded. Nothing but the sender's own cards, nothing once the next hand is
+ * `hand:show` (online): turn your own cards face up once the hand has ended, whether you won it
+ * or folded. Nothing but the sender's own cards, nothing once the next hand is
  * dealt. Showing twice, or what the rules already show, changes nothing. Allowed while paused: no
  * chips move.
  */

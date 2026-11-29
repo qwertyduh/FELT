@@ -122,7 +122,7 @@ export const HandOutcomeSchema = z
      * by street. Null when there was no run-out.
      */
     runoutFrom: z.union([z.literal(0), z.literal(3), z.literal(4)]).nullable(),
-    /** In showing order. A mucked or folded hand is absent unless its owner showed it. */
+    /** In showing order. A folded hand is absent unless its owner showed it. */
     hands: z.array(ShownHandSchema).max(MAX_SEATS),
     /** One per pot, main pot first. `handNames` covers the winners of a contested pot. */
     awards: z

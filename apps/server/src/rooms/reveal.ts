@@ -4,8 +4,7 @@
  *
  * - To its owner only: their two hole cards (`hand:private`).
  * - To the table, once the hand has ended:
- *   - after an all-in run-out, every hand still contesting a pot;
- *   - after any other showdown, the winners of contested pots (losers are mucked);
+ *   - after a showdown (run out or not), every hand still contesting a pot;
  *   - when everyone else folded, nothing;
  *   - plus whoever chose to show (`hand:show`).
  * The deck never leaves.
@@ -37,17 +36,11 @@ export function privateHandOf(
  * The hands face up on the table, in showing order: from the last river bettor, or else from the
  * left of the button, clockwise. Empty until an online hand has ended.
  */
-export function shownHands(
-  state: HandState,
-  { runoutFrom, shown, aggressor }: Revealing,
-): ShownHand[] {
+export function shownHands(state: HandState, { shown, aggressor }: Revealing): ShownHand[] {
   const { result } = state;
   if (state.mode !== 'online' || state.street !== 'ended' || !result) return [];
-  const byRules = new Set(
-    runoutFrom === undefined
-      ? result.awards.filter((a) => a.contested).flatMap((a) => [...a.winners])
-      : result.showdown.map((s) => s.playerId),
-  );
+  // Everyone who reached the showdown; empty when the others folded.
+  const byRules = new Set(result.showdown.map((s) => s.playerId));
   const chosen = new Set(shown ?? []);
   const lead = state.players.find((p) => p.playerId === aggressor && p.status !== 'folded');
   const first = lead?.seat ?? state.button + 1;

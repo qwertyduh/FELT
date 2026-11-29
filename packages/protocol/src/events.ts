@@ -204,7 +204,7 @@ export const clientEventSchemas = {
   'host:dispute': z.object({ handId }).strict(),
   /**
    * Online: turn your own two cards face up after the hand has ended (won by everyone folding,
-   * mucked at showdown, or folded). Only the sender's cards, only for the hand named, and only
+   * or folded). Only the sender's cards, only for the hand named, and only
    * until the next one is dealt (`stale_hand` after that).
    */
   'hand:show': z.object({ handId }).strict(),
@@ -273,7 +273,7 @@ export const HandResultPayloadSchema = z
       )
       .max(MAX_SEATS),
     /**
-     * Revealed hands only (showdown): never a mucked or folded hand. Empty when everyone folded or
+     * Revealed hands only (showdown): never a folded hand. Empty when everyone folded or
      * in hybrid. Later voluntary shows appear only in `room:state.hand.outcome`.
      */
     showdown: z
