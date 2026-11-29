@@ -537,10 +537,18 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done · ⏸ deferred · 👤 
 - **Done when:** a test error appears in Sentry from both apps.
 - _Note: code GO; off unless SENTRY_DSN / VITE_SENTRY_DSN are set, error messages never sent, metrics logged every 60s. Owed by the owner: create a Sentry project and confirm a test error appears (docs/DEPLOY.md)._
 
-### ⬜ P69 · Load test
+### 🟨 P69 · Load test
 - **Needs:** P51
 - **Do:** A script simulating 50 concurrent rooms × 6 players against staging.
 - **Done when:** p95 action latency < 150ms and no errors; results recorded here.
+- _Results (builder, 2026-11-29): `scripts/load-test.mjs` (usage in its header). There is no staging and the live server must not be load tested, so it ran against the local Docker sandbox only (Apple M4, 10 CPUs) and refuses any other target. Online mode, real sockets, test users from the local admin API with locally signed tokens. 15s warm-up + 120s measured, one run per row. Latency is `game:act` to ack. No errors and no server warnings in any row. Server memory peaked at 115 MiB, Redis at 7 MiB._
+  - _Unlimited, 50 rooms × 6, a move every 0.5–1.5s (37 actions/s): **p50 4ms, p95 7ms, p99 9ms, max 22ms**; CPU averaged 11% of one core (peak 19%), 100 MiB. Passes._
+  - _Server limited to Render free (0.1 CPU, 512 MB), same pace, p95/p99 in ms: 1 room 72/138; 2 rooms 45/142; 5 rooms 96/341; **10 rooms 164/669 (fails)**; 20 rooms 368/891; 50 rooms 1207/2199._
+  - _Limited, 9 players: 1 room 47/1052; 2 rooms 51/118._
+  - _Limited, a move every 3–7s (nearer to people): 5 rooms 74/176; 10 rooms 69/689; 20 rooms 136/1369 (just passes, with a slow tail); 50 rooms 502/1515 (fails)._
+  - _So on Render free: 5 busy rooms are under 150ms (20 at a human pace, barely), and the owner's 1–2 rooms of up to 9 are well within it, with an occasional move taking about 1s._
+  - _Bottleneck: CPU only. A move costs about 3ms of M4 CPU (11% of a core at 37/s), so under a 10ms-per-100ms quota a burst waits for later periods: p50 stays near 7ms while the tail grows. Not profiled; the likely cost is the per-change work (clone, freeze, validate and serialise the whole room record, then build and validate the public state). Nothing in the server was changed._
+  - _Limits of the figures: Render's shared CPU is probably slower than an M4 core, so the limited rows are optimistic; no internet latency or TLS; Redis was local and unlimited; rooms were set up (and the server started) before the limit was applied, so cold start and joining were not measured._
 
 ### ⏸ P71 · Google sign-in (deferred)
 - **Needs:** P13
@@ -551,3 +559,8 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done · ⏸ deferred · 👤 
 - **Needs:** all
 - **Do:** Production env review, security checklist (ARCHITECTURE §11) walkthrough, custom domain, README final pass.
 - **Done when:** the owner signs off.
+
+---
+
+## Stage G review (2026-11-29)
+- _Opus review: GO to release; nothing found that strands players. Release script checks widened afterwards. Open: after a release, a load slower than 5s can still open the previous build; the practice "More below" tap area overlaps the text's bottom edge; P69 was measured on the local sandbox, not on staging or the live host (single runs, no cold start). P70 (launch checklist) needs the owner._

@@ -101,10 +101,30 @@ try {
   rmSync(dir, { recursive: true, force: true });
 }
 
-const page = await (await fetch(WEB)).text();
-const bundle = /\/assets\/[^"]+\.js/.exec(page)?.[0];
-if (!bundle || !(await (await fetch(WEB + bundle)).text()).includes(SERVER))
+/** Fetch from the live web app without following redirects. */
+async function live(path) {
+  const res = await fetch(WEB + path, { redirect: 'manual', signal: AbortSignal.timeout(60_000) });
+  return {
+    status: res.status,
+    type: res.headers.get('content-type') ?? '',
+    text: await res.text(),
+  };
+}
+const page = await live('/index.html');
+if (page.status !== 200) fail(`/index.html answered ${page.status}; the offline copy needs a 200.`);
+const bundles = page.text.match(/\/assets\/[^"]+\.js/g) ?? [];
+const sources = await Promise.all(bundles.map(async (path) => (await live(path)).text));
+if (!sources.some((js) => js.includes(SERVER)))
   fail('The web app deployed but does not point at the server; check Vercel.');
+const worker = await live('/sw.js');
+if (
+  worker.status !== 200 ||
+  !worker.type.includes('javascript') ||
+  !worker.text.includes(bundles[0])
+)
+  fail('/sw.js is missing or belongs to another build; check Vercel.');
+if ((await live('/assets/x-missing.js')).status !== 404)
+  fail('A missing asset does not answer 404; check the rewrite in vercel.json.');
 const ready = await fetch(`${SERVER}/ready`);
 if (!ready.ok) fail(`Server readiness check failed (${ready.status}).`);
 console.log(`Released ${commit.slice(0, 7)}: ${WEB}`);
