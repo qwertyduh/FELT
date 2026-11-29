@@ -17,7 +17,7 @@ Rebuild in progress on branch `rebuild`. Done: P01–P56 (foundation, auth, user
 
 ## Layout (npm workspaces)
 - `apps/web`: Vite + React + TS + Tailwind + Zustand PWA (Vercel)
-- `apps/server`: Fastify + Socket.io (Docker on Railway, with Railway Redis)
+- `apps/server`: Fastify + Socket.io (Docker on Render's free tier, with its Redis)
 - `packages/engine`: pure poker logic
 - `packages/bots`: pure bot strategies, hints and explanations
 - `packages/protocol`: shared types + Zod schemas for REST and socket events
@@ -49,5 +49,5 @@ npm run typecheck && npm run lint
 
 ## Deploy
 - Web → Vercel (`vercel` CLI). Vercel can't host the WebSocket server.
-- Server + Redis → Railway (`railway` CLI).
+- Server + Redis → Render (`render.yaml`). Release both with `npm run release`, only when the owner says so.
 - Auth/DB → Supabase (`supabase` CLI). Provider: anonymous (Google deferred).

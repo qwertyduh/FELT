@@ -22,7 +22,7 @@
 | Game state | **Redis** | Room/hand state survives server restarts; Socket.io adapter for scaling later |
 | Tests | **Vitest** (unit), **Playwright** (multi-browser E2E) | |
 | Local dev | **Docker Compose** (server + Redis) | Supabase is the hosted project, not local |
-| Hosting | **Vercel** (web) · **Railway** (server, Docker + Railway Redis) | Vercel can't hold WebSockets, so the game server is hosted separately |
+| Hosting | **Vercel** (web) · **Render** free tier (server, Docker + Render Key Value) | Vercel can't hold WebSockets, so the game server is hosted separately |
 
 ---
 
@@ -37,7 +37,7 @@ Phone ───▶│  apps/web  (static PWA: React + Socket.io client)       �
   │
   │  HTTPS (REST) + WSS (Socket.io), JWT in Authorization / handshake
   ▼
-┌─────────────── Railway (Docker) ───────────────┐
+┌─────────────── Render (Docker) ────────────────┐
 │  apps/server                                    │
 │   Fastify  ── REST routes                       │
 │   Socket.io ── room/game/chat handlers          │
@@ -341,15 +341,15 @@ Web and server deploy separately and open tabs keep old bundles.
 | Var | Used by | Notes |
 |---|---|---|
 | `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` | web | Public |
-| `VITE_SERVER_URL` | web | REST + WS origin (Railway URL) |
+| `VITE_SERVER_URL` | web | REST + WS origin (game server URL) |
 | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | server | Secret |
 | `SUPABASE_JWKS_URL` | server | JWT verification |
-| `REDIS_URL` | server | Railway Redis reference variable in prod |
+| `REDIS_URL` | server | Set from the Redis service in `render.yaml` in prod |
 | `WEB_ORIGIN` | server | CORS / socket origin allow-list |
-| `PORT` | server | Injected by Railway |
+| `PORT` | server | Injected by the host |
 | `SENTRY_DSN`, `VITE_SENTRY_DSN` | server, web | Optional; error reporting is off without them |
 
-Environments: `local` (Compose + Supabase), `preview` (Vercel previews → Railway staging environment), `production`.
+Environments: `local` (Compose + Supabase), `preview` (Vercel previews; there is no staging server), `production`.
 
 CLIs: `supabase`, `vercel` and `railway`, each logged in by the developer.
 
@@ -375,4 +375,4 @@ CLIs: `supabase`, `vercel` and `railway`, each logged in by the developer.
 | 8 | v1 is anonymous accounts + unique usernames; Google deferred; no Apple | Google now (setup cost); Apple (paid developer account) |
 | 9 | Internet required for multiplayer; no LAN mode | WebRTC with the host phone as the authority (breaks fairness and card privacy, phones sleep) |
 | 10 | Join by host approval, always on | Open links (too easy to gatecrash) |
-| 11 | Railway for the game server | Fly.io (similar; Railway preferred by the owner) |
+| 11 | Render (free tier) for the game server, since 2026-11-28 | Railway (the first choice, dropped because it is paid); Fly.io |

@@ -555,10 +555,12 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done · ⏸ deferred · 👤 
 - **Do:** 👤 The owner creates a Google OAuth client. Enable the provider in Supabase, add "Link Google account" to the profile using `linkIdentity`, and keep the user ID and username.
 - **Done when:** a guest links Google and, on a second device, signs in with Google to the same username.
 
-### ⬜ P70 · Launch checklist 👤
+### 🟨 P70 · Launch checklist 👤
 - **Needs:** all
 - **Do:** Production env review, security checklist (ARCHITECTURE §11) walkthrough, custom domain, README final pass.
 - **Done when:** the owner signs off.
+- _2026-11-29, awaiting sign-off. Env: live CORS refuses other origins, protected routes answer 401, no service-role key in web code or build, no secrets tracked, `npm audit` clean. Security (ARCHITECTURE §11): all pass except rate limits and chat censor (partial). README rewritten; basic web headers added (live after the next release)._
+- _Open, all low: no Content-Security-Policy; `/me` unlimited, no per-user socket cap, unlimited hybrid disputes, join queue can be filled, no cooldown after a removal; any signed-in guest can list all usernames (`profiles` select policy, needs a migration); `TRUST_PROXY` trusts every hop; spaced-out words pass the chat censor. Owner: custom domain (optional), delete the old Railway project (it may still hold the production key)._
 
 ---
 
