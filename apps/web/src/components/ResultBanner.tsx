@@ -34,7 +34,7 @@ export function ResultBanner({
   const single = lines.length === 1;
   return (
     <div
-      role="status"
+      role="group"
       aria-label="Hand result"
       // Scrolls when there are many pots or long names; reachable by keyboard too.
       tabIndex={0}

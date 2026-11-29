@@ -45,6 +45,7 @@ import { chips, shortChips } from '../lib/seating';
 import { absentActor, awaitingNextHand, potTotal, readyPlayers, toCall } from '../lib/table';
 import { turnTimer, type TurnTimer } from '../lib/turnClock';
 import { usePressGuard } from '../lib/usePressGuard';
+import { useSheetFocus } from '../lib/useSheetFocus';
 import { useStillCards } from '../lib/useStillCards';
 import { HoleCards } from './cards/HoleCards';
 import { AdjustSheet } from './hybrid/AdjustSheet';
@@ -323,6 +324,8 @@ export function ActionBar({
     absent !== null;
   const { list, held, isStill } = useStillCards<HTMLElement>(active, ACTION_ARM_MS);
   const guard = usePressGuard();
+  // A sheet over the bar takes the focus and Escape puts it away; the bar itself stays.
+  useSheetFocus(list, close, { open: opened !== null, within: '[data-cover]' });
 
   async function send(event: ClientEventName, emit: () => Promise<AckResult>) {
     const key = turnKey;

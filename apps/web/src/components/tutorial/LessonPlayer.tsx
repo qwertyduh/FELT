@@ -3,6 +3,7 @@
  * it never covers what it points at, the player's cards or the action bar (nor does the bet-size
  * sheet reach it). Nothing here touches the network.
  */
+import { Announcer } from '../Announcer';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { useStore } from 'zustand';
@@ -192,6 +193,7 @@ function Play({
         </h1>
         <TableHandRanks room={shown} userId={YOU} onClose={() => tutorial.ranksClosed()} />
       </header>
+      <Announcer room={shown} userId={YOU} held={held} />
       <Coach {...leave} lesson={lesson} tutorial={tutorial} state={state} held={held} />
       <ResultBanner room={shown} userId={YOU} held={held} />
       <div

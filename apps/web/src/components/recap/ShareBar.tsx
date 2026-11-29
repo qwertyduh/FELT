@@ -55,7 +55,7 @@ export function ShareBar({
             href={state.url}
             target="_blank"
             rel="noreferrer"
-            className="block text-sm break-all text-brass underline select-all"
+            className="flex min-h-11 items-center text-sm break-all text-brass underline select-all"
           >
             {state.url}
           </a>

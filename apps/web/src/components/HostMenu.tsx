@@ -12,7 +12,8 @@
  * begin on it. A person is chosen by user id, never by position. The sheet closes by itself when
  * the host's own turn or an award arrives, so it is never in the way of the action bar.
  */
-import { useState, type FormEvent } from 'react';
+import { useSheetFocus } from '../lib/useSheetFocus';
+import { useEffect, useState, type FormEvent } from 'react';
 import { createPortal } from 'react-dom';
 import {
   BLIND_MULTIPLIERS,
@@ -361,6 +362,13 @@ function Sheet({
     setError(hostFailure(res.error, event));
   }
 
+  // Escape goes back a step, then closes.
+  useSheetFocus(list, view.name === 'menu' ? onClose : back);
+  // The button that changed the view has gone: keep the focus in the sheet.
+  useEffect(() => {
+    if (document.activeElement === document.body) list.current?.focus({ preventScroll: true });
+  }, [view.name, list]);
+
   const fate = view.name === 'kick' && target ? kickFate(room, target.userId, resultPending) : '';
   const started = room.status === 'playing' || room.status === 'paused';
   const paused = room.status === 'paused';
@@ -433,7 +441,7 @@ function Sheet({
                   {s.canHost && (
                     <button
                       type="button"
-                      aria-label={`Make ${s.username} host`}
+                      aria-label={`Make host: ${s.username}`}
                       className={`${OUTLINE} shrink-0 px-2 text-sm`}
                       {...(() => {
                         const props = tap(`transfer:${s.userId}`, () =>

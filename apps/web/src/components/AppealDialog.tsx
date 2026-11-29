@@ -1,16 +1,14 @@
-import { useEffect, useRef } from 'react';
+import { useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { SOCIAL_HANDLE } from '../config';
+import { useSheetFocus } from '../lib/useSheetFocus';
 
 /** Shown when a name is rejected as profane: the owner can set the account up by hand. */
 export function AppealDialog({ onClose }: { onClose: () => void }) {
   const closeRef = useRef<HTMLButtonElement>(null);
+  const dialog = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    const previous = document.activeElement as HTMLElement | null;
-    closeRef.current?.focus();
-    return () => previous?.focus?.();
-  }, []);
+  useSheetFocus(dialog, onClose, { trap: true, initial: closeRef });
 
   return createPortal(
     <div
@@ -19,21 +17,13 @@ export function AppealDialog({ onClose }: { onClose: () => void }) {
       onClick={onClose}
     >
       <div
+        ref={dialog}
         role="dialog"
         aria-modal="true"
         aria-labelledby="appeal-title"
         aria-describedby="appeal-body"
         className="w-full max-w-sm rounded-2xl border border-brass/60 bg-felt-800 p-5 shadow-2xl"
         onClick={(e) => e.stopPropagation()}
-        onKeyDown={(e) => {
-          if (e.key === 'Escape') {
-            e.stopPropagation();
-            onClose();
-          } else if (e.key === 'Tab') {
-            e.preventDefault(); // the close button is the only stop
-            closeRef.current?.focus();
-          }
-        }}
       >
         <h2 id="appeal-title" className="font-display text-xl font-semibold text-cream">
           Blocked by mistake?

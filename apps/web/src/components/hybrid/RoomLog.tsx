@@ -2,7 +2,8 @@
  * The room log (P42): every undo, stack correction and forced fold (P45), for everyone at the table. Opened over the
  * screen (marked `data-cover`, so nothing under it takes a tap), so it moves nothing.
  */
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { useSheetFocus } from '../../lib/useSheetFocus';
 import { createPortal } from 'react-dom';
 import type { PublicRoomState } from '@felt/protocol';
 import { logLine } from '../../lib/hybrid';
@@ -12,6 +13,8 @@ const time = (at: number) =>
 
 export function RoomLog({ log }: { log: PublicRoomState['log'] }) {
   const [open, setOpen] = useState(false);
+  const dialog = useRef<HTMLDivElement>(null);
+  useSheetFocus(dialog, () => setOpen(false), { open });
   return (
     <>
       <button
@@ -25,6 +28,7 @@ export function RoomLog({ log }: { log: PublicRoomState['log'] }) {
       {open &&
         createPortal(
           <div
+            ref={dialog}
             data-cover
             data-testid="room-log"
             role="dialog"

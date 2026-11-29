@@ -203,7 +203,7 @@ function Player({
       ) : (
         /* Dimmed inside, so the box still hides the felt behind it. */
         <span
-          className={`flex w-full flex-col items-center ${folded || !seat.connected ? 'opacity-50' : ''}`}
+          className={`flex w-full flex-col items-center ${folded || !seat.connected ? 'opacity-70' : ''}`}
         >
           <span
             title={seat.username}
@@ -398,13 +398,12 @@ export function Table({
                   style={style}
                   onClick={() => onPick(i)}
                 >
-                  <span className="text-base font-semibold">Sit</span>
-                  <span>Seat {i + 1}</span>
+                  <span className="text-base font-semibold">Take</span> <span>Seat {i + 1}</span>
                   {marker}
                 </button>
               ) : (
                 <span
-                  className={`${SEAT} border-2 border-dashed border-felt-700 text-cream/40`}
+                  className={`${SEAT} border-2 border-dashed border-felt-700 text-cream/75`}
                   style={style}
                 >
                   Open
@@ -464,7 +463,6 @@ export function TableSummary({
     room.settings.mode === 'online' && hand && me && me.handStatus !== null ? hand : null;
   const words = (
     <p
-      role="status"
       data-testid="turn-line"
       className={
         quiet

@@ -27,9 +27,13 @@ export function Home() {
       >
         Learn the game
       </Link>
-      <nav className="mt-6 flex flex-col gap-2 underline">
-        <Link to="/onboarding">Onboarding</Link>
-        <Link to="/practice">Practice</Link>
+      <nav className="mt-4 flex flex-col underline">
+        <Link to="/onboarding" className="inline-flex min-h-11 items-center">
+          Onboarding
+        </Link>
+        <Link to="/practice" className="inline-flex min-h-11 items-center">
+          Practice
+        </Link>
       </nav>
       <InstallPrompt />
     </section>

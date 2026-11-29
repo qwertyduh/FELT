@@ -16,6 +16,7 @@ import {
 } from '@felt/protocol';
 import { setChatDraft, setChatOpen, useRoomStore } from '../../lib/realtime/roomStore';
 import type { SocketClient } from '../../lib/realtime/socketClient';
+import { useSheetFocus } from '../../lib/useSheetFocus';
 import { turnTimer } from '../../lib/turnClock';
 import { TurnRing } from '../TurnRing';
 
@@ -57,6 +58,8 @@ export function ChatPanel({
   const [error, setError] = useState<string | null>(null);
   const sending = useRef(false);
   const top = useRef<HTMLElement>(null);
+  // The panel, not the field: focusing that would bring up a phone's keyboard.
+  useSheetFocus(top, () => setChatOpen(false));
   const timer = myTurn && ready ? turnTimer(room) : null;
   const seated = me !== null && !me.leaving;
   const muted = me?.muted === true;
@@ -108,7 +111,6 @@ export function ChatPanel({
       ref={top}
       data-testid="chat-panel"
       aria-label="Chat"
-      onKeyDown={(e) => e.key === 'Escape' && setChatOpen(false)}
       // A zero basis: it fills what the table would, and no message can stretch the page.
       className="flex min-h-24 flex-1 basis-0 flex-col overflow-y-auto overscroll-contain rounded-2xl border-2 border-brass-dim bg-felt-950 px-2"
     >
@@ -164,7 +166,11 @@ export function ChatPanel({
         )}
       </div>
       {canSend && (
-        <div role="group" aria-label="Reactions" className="grid shrink-0 grid-cols-8">
+        <div
+          role="group"
+          aria-label="Reactions" // Eight across is under 44px each below about 410px wide: two rows there.
+          className="grid shrink-0 grid-cols-4 min-[410px]:grid-cols-8"
+        >
           {REACTION_EMOJIS.map((emoji) => (
             <button
               key={emoji}

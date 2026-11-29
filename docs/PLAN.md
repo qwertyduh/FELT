@@ -525,10 +525,11 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done · ⏸ deferred · 👤 
 - **Done when:** a manual check on the iOS Simulator + Android emulator (or a real device) is noted.
 - _Note: GO. Wake lock while seated, optional turn sound (off by default) and vibration, switches inside the Hand ranks sheet. Real-device check still owed: iOS 26.5 Simulator showed no vibrate and refused the lock without a tap; no Android emulator here; the iOS silent switch may mute the sound._
 
-### ⬜ P67 · Accessibility & mobile audit
+### ✅ P67 · Accessibility & mobile audit
 - **Needs:** P56, P61
 - **Do:** Tap targets of at least 44px, contrast, screen-reader labels on actions and cards, reduced motion, and a 320–430px width sweep.
 - **Done when:** no axe violations on the main screens; screenshots of the width sweep.
+- _Note: GO. No axe violations on the audited screens, 320-430px sweep. Not audited: appeal, force-fold, host-transfer, upgrade/offline screens, install prompt, toasts; no real screen reader or phone. Open (older): 9 players at 320x568 with a request card scrolls your own seat out of view (actions.spec fails on this); practice setup, buy-in, create, learn list and recap scroll vertically at 320x568._
 
 ### ⬜ P68 · Observability
 - **Needs:** P13

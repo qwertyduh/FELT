@@ -4,6 +4,8 @@
  * touches the network. As in a room, what is shown is the room as the table may show it
  * (`useShownRoom`), while the action bar acts on the real one.
  */
+import { useSheetFocus } from '../../lib/useSheetFocus';
+import { Announcer } from '../Announcer';
 import { useEffect, useRef, useState } from 'react';
 import type { PublicRoomState } from '@felt/protocol';
 import { useStore } from 'zustand';
@@ -105,9 +107,12 @@ function NewSheet({
   onSetup: () => void;
   onClose: () => void;
 }) {
+  const dialog = useRef<HTMLDivElement>(null);
+  useSheetFocus(dialog, onClose, { trap: true });
   return (
     <div data-cover className="fixed inset-0 z-30 flex flex-col justify-end bg-black/60">
       <div
+        ref={dialog}
         role="dialog"
         aria-modal="true"
         aria-label="New session"
@@ -201,6 +206,8 @@ function Game({
 
   return (
     <section className="flex flex-1 flex-col">
+      <h1 className="sr-only">Practice game</h1>
+      <Announcer room={shown} userId={userId} held={held} />
       <header className="flex items-center gap-1">
         {/* A full page load: practice never signed in, so the app does that as it would anyway. */}
         <a href="/" className="mr-auto inline-flex min-h-11 items-center text-sm text-brass">

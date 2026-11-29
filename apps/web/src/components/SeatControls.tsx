@@ -9,6 +9,7 @@
  * closed when your turn or a proposed award arrives, so it is never laid over a fresh decision.
  * While an all-in run-out is being dealt, Leave is off: its sheet would name the final stack.
  */
+import { useSheetFocus } from '../lib/useSheetFocus';
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { PublicRoomState, PublicSeat } from '@felt/protocol';
@@ -64,6 +65,7 @@ function LeaveSheet({
   onLeave: () => void;
 }) {
   const { list, tap } = useGuarded(ready && !busy);
+  useSheetFocus(list, onStay);
   // Held again if what leaving would do changes.
   const id = `leave:${lines.join(' ')}`;
   return createPortal(

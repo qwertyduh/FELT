@@ -9,6 +9,7 @@
  */
 import { useEffect, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { useSheetFocus } from '../../lib/useSheetFocus';
 import { PlayingCard } from '../cards/PlayingCard';
 import { TurnAlertSettings } from '../TurnAlertSettings';
 import { RANK_ROWS, type CurrentHand } from './ranks';
@@ -90,20 +91,7 @@ export function HandRanksSheet({
   const { panel, list } = useSwipeDown(onClose);
   const closer = useRef<HTMLButtonElement>(null);
   const mine = useRef<HTMLLIElement>(null);
-  const close = useRef(onClose);
-  useEffect(() => {
-    close.current = onClose;
-  });
-  useEffect(() => {
-    const before = document.activeElement;
-    closer.current?.focus({ preventScroll: true });
-    const key = (e: KeyboardEvent) => e.key === 'Escape' && close.current();
-    window.addEventListener('keydown', key);
-    return () => {
-      window.removeEventListener('keydown', key);
-      if (before instanceof HTMLElement) before.focus({ preventScroll: true });
-    };
-  }, []);
+  useSheetFocus(panel, onClose, { trap: true, initial: closer });
   // A screen too short for all ten: bring the marked one into sight.
   useEffect(() => {
     mine.current?.scrollIntoView?.({ block: 'nearest' });
@@ -159,7 +147,7 @@ export function HandRanksSheet({
                 data-testid={`rank-${row.category}`}
                 aria-current={yours ? 'true' : undefined}
                 className={`flex shrink-0 items-center gap-2 rounded-lg border-2 px-1.5 py-px ${
-                  yours ? 'border-brass bg-felt-700' : 'border-transparent'
+                  yours ? 'border-brass bg-felt-900' : 'border-transparent'
                 }`}
               >
                 <span

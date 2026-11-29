@@ -65,7 +65,7 @@ export function AwardBanner({
   return (
     <div data-cover data-testid="award-banner" role="group" aria-label="Award" className={SHEET}>
       {notice}
-      <div role="status" className="text-center">
+      <div className="text-center">
         <p className={`text-lg font-semibold ${disputed ? 'text-chip-red' : 'text-cream'}`}>
           {disputed ? 'Disputed. No chips have moved.' : 'Check the winners'}
         </p>

@@ -12,13 +12,16 @@ export function ChatButton({ userId }: { userId: string }) {
       type="button"
       data-testid="chat-button"
       aria-expanded={open}
-      aria-label={unread > 0 ? `Chat, ${unread} unread` : 'Chat'}
+      // It starts with what is seen ("Chat", and the badge), for voice control.
+      aria-label={
+        unread > 9 ? `Chat 9+, ${unread} unread` : unread > 0 ? `Chat, ${unread} unread` : 'Chat'
+      }
       className={`relative min-h-11 min-w-11 shrink-0 rounded-full border border-brass text-xs font-semibold shadow-md shadow-black/40 active:brightness-90 ${
         open ? 'bg-brass text-felt-950' : 'bg-felt-950 text-brass'
       }`}
       onClick={() => setChatOpen(!open)}
     >
-      Chat
+      Chat{' '}
       {unread > 0 && (
         <span
           data-testid="chat-unread"

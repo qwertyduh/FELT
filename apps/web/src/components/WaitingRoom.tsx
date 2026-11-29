@@ -12,6 +12,7 @@
  * Renders two siblings: a top part that gives up height (and scrolls) when the request cards are
  * up, and a footer that stays whole, so Start and the buy-in panel are never pushed out of view.
  */
+import { Announcer } from './Announcer';
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react';
 import type { PublicRoomState } from '@felt/protocol';
 import { setChatOpen, useRoomStore } from '../lib/realtime/roomStore';
@@ -413,6 +414,9 @@ export function WaitingRoom({
           <ChatButton userId={userId} />
         </InHeader>
       )}
+      <Announcer room={shown} userId={userId} held={held} ready={ready} />
+      {/* Outside the rows below, which a result, a notice or the chat can hide. */}
+      {started && <h1 className="sr-only">{title}</h1>}
       {chatting && (
         <ChatPanel room={room} me={mine} myTurn={myTurn} ready={ready} client={client} />
       )}
@@ -424,9 +428,7 @@ export function WaitingRoom({
             started ? '[[data-testid=entered-room]:has([data-testid=host-inbox])_&]:order-last' : ''
           }`}
         >
-          <h1 className={started ? 'sr-only' : 'font-display text-2xl font-semibold text-cream'}>
-            {title}
-          </h1>
+          {!started && <h1 className="font-display text-2xl font-semibold text-cream">{title}</h1>}
           {started && <p className="text-sm text-brass tabular-nums">{blinds}</p>}
           {started && room.settings.mode === 'hybrid' && <RoomLog log={room.log} />}
           <InviteButton code={room.code} dismissKey={urgentKey} />

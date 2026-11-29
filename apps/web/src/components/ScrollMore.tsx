@@ -39,7 +39,8 @@ export function ScrollMore({
       {more && (
         <button
           type="button"
-          className="h-6 shrink-0 border-t border-felt-700 text-xs font-semibold text-brass"
+          // 24px tall; the tap area reaches 20px up, over the text, to make 44.
+          className="relative h-6 shrink-0 before:absolute before:inset-x-0 before:-top-5 before:bottom-0 border-t border-felt-700 text-xs font-semibold text-brass"
           onClick={() => box.current?.scrollBy({ top: box.current.clientHeight * 0.8 })}
         >
           More below ↓

@@ -70,7 +70,8 @@ export function CardSheet({
           Remove
         </button>
       </div>
-      <div className="grid grid-cols-7 gap-1">
+      {/* Seven across needs the screen edge to edge at 320px to give each 44px. */}
+      <div className="grid grid-cols-7 gap-0.5 max-[359px]:-mx-4 min-[390px]:gap-1">
         {[...CARD_RANKS].reverse().map((r) => (
           <button
             key={r}

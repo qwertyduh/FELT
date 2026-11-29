@@ -18,6 +18,7 @@ import type { SocketClient } from '../lib/realtime/socketClient';
 import { chips, shortChips } from '../lib/seating';
 import { parseTopUp, roomToAdd, topUpFailure } from '../lib/topUp';
 import { usePressGuard } from '../lib/usePressGuard';
+import { useSheetFocus } from '../lib/useSheetFocus';
 
 /** A second tap on the button that opened the sheet must not send it. */
 export const SHEET_ARM_MS = 400;
@@ -54,6 +55,9 @@ function Sheet({
     return () => clearTimeout(id);
   }, []);
 
+  const dialog = useRef<HTMLDivElement>(null);
+  useSheetFocus(dialog, onClose);
+
   const parsed = parseTopUp(value, most);
 
   async function ask() {
@@ -77,6 +81,7 @@ function Sheet({
 
   return createPortal(
     <div
+      ref={dialog}
       data-cover
       data-testid="buy-more-sheet"
       role="dialog"

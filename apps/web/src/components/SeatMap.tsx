@@ -56,7 +56,7 @@ function Taken({
     >
       <span
         className={`line-clamp-2 w-full break-all ${me ? 'text-brass' : 'text-cream'} ${
-          seat.connected ? '' : 'opacity-60'
+          seat.connected ? '' : 'opacity-70'
         }`}
       >
         {seat.username}
@@ -123,12 +123,11 @@ export function SeatMap({
                   style={style}
                   onClick={() => onPick(i)}
                 >
-                  <span className="text-base font-semibold">Sit</span>
-                  <span>Seat {i + 1}</span>
+                  <span className="text-base font-semibold">Take</span> <span>Seat {i + 1}</span>
                 </button>
               ) : (
                 <span
-                  className={`${SEAT} border-2 border-dashed border-felt-700 text-cream/40`}
+                  className={`${SEAT} border-2 border-dashed border-felt-700 text-cream/75`}
                   style={style}
                 >
                   Open

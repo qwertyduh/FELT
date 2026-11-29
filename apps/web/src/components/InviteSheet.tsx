@@ -7,6 +7,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { OUTLINE, SOLID } from '../lib/actionUi';
+import { useSheetFocus } from '../lib/useSheetFocus';
 import { useRoomStore } from '../lib/realtime/roomStore';
 
 export const COPIED_MS = 3_000;
@@ -67,7 +68,7 @@ export function InviteSheet({ code, onClose }: { code: string; onClose: () => vo
   /** Only ever filled for the host: the cards are under this sheet. */
   const waiting = useRoomStore((s) => s.hostInbox.joinRequests.length);
   const dialog = useRef<HTMLDivElement>(null);
-  useEffect(() => dialog.current?.focus(), []);
+  useSheetFocus(dialog, onClose);
 
   async function share() {
     try {
@@ -85,7 +86,6 @@ export function InviteSheet({ code, onClose }: { code: string; onClose: () => vo
       data-testid="invite-sheet"
       role="dialog"
       aria-label="Invite friends"
-      onKeyDown={(e) => e.key === 'Escape' && onClose()}
       className="fixed inset-x-0 bottom-0 z-20 mx-auto flex max-h-[90dvh] w-full max-w-[480px] flex-col gap-3 overflow-y-auto rounded-t-2xl border-t-2 border-brass-dim bg-felt-950 p-4 outline-none"
     >
       <h2 className="text-center text-lg font-semibold text-cream">Invite friends</h2>
