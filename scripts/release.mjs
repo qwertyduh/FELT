@@ -15,6 +15,7 @@ const SERVER = 'https://felt-server-08v6.onrender.com';
 const WEB = 'https://felt-rosy-sigma.vercel.app';
 const BRANCH = 'rebuild'; // what render.yaml deploys
 const WAIT_MS = 20 * 60_000;
+const CHECK_ATTEMPTS = 8; // 15s apart
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const run = (cmd, args, cwd = root) => execFileSync(cmd, args, { cwd, encoding: 'utf8' }).trim();
@@ -110,21 +111,35 @@ async function live(path) {
     text: await res.text(),
   };
 }
-const page = await live('/index.html');
-if (page.status !== 200) fail(`/index.html answered ${page.status}; the offline copy needs a 200.`);
-const bundles = page.text.match(/\/assets\/[^"]+\.js/g) ?? [];
-const sources = await Promise.all(bundles.map(async (path) => (await live(path)).text));
-if (!sources.some((js) => js.includes(SERVER)))
-  fail('The web app deployed but does not point at the server; check Vercel.');
-const worker = await live('/sw.js');
-if (
-  worker.status !== 200 ||
-  !worker.type.includes('javascript') ||
-  !worker.text.includes(bundles[0]?.slice(1) ?? '(no script in index.html)')
-)
-  fail('/sw.js is missing or belongs to another build; check Vercel.');
-if ((await live('/assets/x-missing.js')).status !== 404)
-  fail('A missing asset does not answer 404; check the rewrite in vercel.json.');
-const ready = await fetch(`${SERVER}/ready`);
-if (!ready.ok) fail(`Server readiness check failed (${ready.status}).`);
+
+/** One pass over the released app: what is wrong, or null. */
+async function problem() {
+  const page = await live('/index.html');
+  if (page.status !== 200)
+    return `/index.html answered ${page.status}; the offline copy needs a 200.`;
+  const bundles = page.text.match(/\/assets\/[^"]+\.js/g) ?? [];
+  const sources = await Promise.all(bundles.map(async (path) => (await live(path)).text));
+  if (!sources.some((js) => js.includes(SERVER)))
+    return 'The web app deployed but does not point at the server; check Vercel.';
+  const worker = await live('/sw.js');
+  if (
+    worker.status !== 200 ||
+    !worker.type.includes('javascript') ||
+    !worker.text.includes(bundles[0]?.slice(1) ?? '(no script in index.html)')
+  )
+    return '/sw.js is missing or belongs to another build; check Vercel.';
+  if ((await live('/assets/x-missing.js')).status !== 404)
+    return 'A missing asset does not answer 404; check the rewrite in vercel.json.';
+  const ready = await fetch(`${SERVER}/ready`, { signal: AbortSignal.timeout(90_000) });
+  return ready.ok ? null : `Server readiness check failed (${ready.status}).`;
+}
+
+// Vercel can serve a mix of the old and new build for a short while after a deploy, so try again.
+for (let attempt = 1; ; attempt++) {
+  const wrong = await problem().catch((e) => `A check could not run: ${e.message}`);
+  if (!wrong) break;
+  if (attempt === CHECK_ATTEMPTS) fail(wrong);
+  console.log('The web app is not settled yet; checking again…');
+  await sleep(15_000);
+}
 console.log(`Released ${commit.slice(0, 7)}: ${WEB}`);

@@ -207,7 +207,7 @@ shared_recaps (
 ```
 
 RLS:
-- `profiles`: select for authenticated users; **no** insert/update policies (writes go through the server's service role).
+- `profiles`: no policies and no anon/authenticated privileges, so nobody can list usernames. The server reads and writes it with the service role.
 - `shared_recaps`: no policies and no anon/authenticated privileges (a "not expired" select policy would let anyone list every recap). The server reads and writes it with the service role; the public reads by slug through `GET /recaps/:slug`, which treats expired rows as missing.
 
 ---
